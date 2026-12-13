@@ -579,6 +579,85 @@ sample_file_lines = ["B24DCCN027@stu.ptit.edu.vn", "abc@gmail.com", "b24dccn027@
 emails = sorted({line.strip().lower() for line in sample_file_lines if line.strip()})
 print("\\n".join(emails))`
         }
+      },
+      {
+        heading: "8.3. Bonus: Python có struct không? (@dataclass, namedtuple & __lt__)",
+        html: `
+          <p>Python <strong>không có từ khóa <code>struct</code></strong> giống C/C++ — mọi thuộc tính trong <code>class</code> Python mặc định đều công khai (<code>public</code>) nên <code>class</code> đã đảm nhiệm luôn vai trò của <code>struct</code>.</p>
+          <div class="callout warn">
+            <div class="callout-title">⚠️ Tránh nhầm với thư viện <code>import struct</code></div>
+            Thư viện chuẩn <code>struct</code> trong Python dùng để đóng gói/giải mã dữ liệu nhị phân (<code>bytes</code>), <strong>không phải</strong> kiểu bản ghi <code>struct</code> như C/C++!
+          </div>
+          <p>Thay vào đó, khi chỉ cần gom nhiều trường dữ liệu gọn gàng như <code>struct</code>, Python cung cấp thêm 2 công cụ có sẵn cực tiện:</p>
+          <ul>
+            <li><strong><code>@dataclass</code></strong> (<code>from dataclasses import dataclass</code>, từ Python 3.7+): Là một <em>decorator</em> gắn ngay trên <code>class</code> giúp Python <strong>tự sinh sẵn <code>__init__</code>, <code>__repr__</code> và <code>__eq__</code></strong> — không phải gõ lặp <code>self.x = x</code>. Vẫn sửa thuộc tính thoải mái, có thể thêm <code>@dataclass(order=True)</code> để tự so sánh <code>&lt;, &gt;</code> hoặc <code>slots=True</code> để tiết kiệm RAM.</li>
+            <li><strong><code>namedtuple</code></strong> (<code>from collections import namedtuple</code>): Bản chất vẫn là một <strong><code>tuple</code> bất biến</strong> (tạo xong không sửa được), nhưng <strong>đặt tên cho từng vị trí</strong> (<code>e.u, e.v, e.w</code> thay vì nhớ chỉ số <code>e[0], e[1], e[2]</code>). Cực nhẹ RAM, rất hợp cho bài đồ thị/tọa độ hàng trăm nghìn phần tử sợ trần <code>64.0 MB</code>.</li>
+            <li><strong>Nạp chồng toán tử (<code>__lt__</code>, <code>__add__</code>)</strong>: Trong <code>class</code> thường, cài thêm <code>def __lt__(self, other):</code> cho phép gọi thẳng <code>ds.sort()</code> hoặc đẩy đối tượng vào <code>heapq</code> mà không cần truyền <code>key=...</code>!</li>
+          </ul>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th><code>class</code> thường</th>
+                  <th><code>@dataclass</code></th>
+                  <th><code>namedtuple</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sửa giá trị sau khi tạo?</strong></td>
+                  <td>Có</td>
+                  <td>Có (trừ <code>frozen=True</code>)</td>
+                  <td><strong>Không</strong> (bất biến như <code>tuple</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Tự sinh <code>__init__</code> &amp; <code>==</code>?</strong></td>
+                  <td>Không (phải tự viết)</td>
+                  <td><strong>Có</strong> (tự sinh hoàn toàn)</td>
+                  <td><strong>Có</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Mức tiêu thụ RAM</strong></td>
+                  <td>Cao nhất</td>
+                  <td>Như <code>class</code> (nhẹ nếu <code>slots=True</code>)</td>
+                  <td><strong>Rất nhẹ</strong> (gần bằng <code>tuple</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Khi nào nên chọn?</strong></td>
+                  <td>Bài OOP xử lý phức tạp trong <code>__init__</code> (cấp mã, chuẩn hóa tên, bậc thang)</td>
+                  <td>Tạo <code>struct</code> gọn đẹp, sửa được dữ liệu &amp; dự án thực tế</td>
+                  <td>Lưu 10<sup>5</sup>+ cạnh đồ thị / tọa độ cố định cần tiết kiệm RAM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        code: {
+          title: "Thực hành @dataclass và namedtuple giống struct C++",
+          stdin: "",
+          snippet: `from collections import namedtuple
+from dataclasses import dataclass
+
+# 1. @dataclass: giống struct C++, tự sinh __init__, __repr__, __eq__ và so sánh (order=True)
+@dataclass(order=True)
+class SinhVien:
+    diem: float     # đặt tiêu chí sắp xếp lên trước nếu dùng order=True
+    ma: str
+    ten: str
+
+sv1 = SinhVien(8.5, "SV01", "An")
+sv2 = SinhVien(9.2, "SV02", "Binh")
+sv1.diem = 9.0      # Sửa trực tiếp như struct C++
+print("Danh sách @dataclass:", sorted([sv1, sv2], reverse=True))
+print("So sánh == theo giá trị:", sv1 == SinhVien(9.0, "SV01", "An"))
+
+# 2. namedtuple: tuple siêu nhẹ có đặt tên trường (không sửa được sau khi tạo)
+Canh = namedtuple("Canh", ["u", "v", "w"])
+e = Canh(1, 2, 15)
+u, v, w = e         # Vẫn unpack được như tuple thường!
+print(f"namedtuple: đỉnh {e.u} -> {e.v}, trọng số = {e.w} (e[2] = {e[2]})")`
+        }
       }
     ]
   }
