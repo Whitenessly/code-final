@@ -23,7 +23,7 @@ Trang web E-Book tương tác hướng dẫn học **Python 3** từ con số 0 
    - 4 cấp độ tối ưu đọc/ghi I/O từ `input()` tới đọc luồng khối `20 KB – 64 KB` chống tràn `64.0 MB`.
    - Đối chiếu trực quan **❌ Code dễ lỗi** vs **✅ Code chuẩn AC** và **3 khung code mẫu** dùng ngay.
 
-3. **Phần III — 20 Bài Tập Thuật Toán & Công Thức Đặc Trưng CodePTIT (Cơ Bản → Trung Bình):**
-   - Đầy đủ đề bài, ràng buộc, testcase mẫu chính thức từ CodePTIT.
+3. **Phần III — 40 Bài Tập Thuật Toán, Công Thức & Input Dị Đặc Trưng CodePTIT (Cơ Bản → Trung Bình):**
+   - Đầy đủ đề bài, ràng buộc, testcase mẫu chính thức từ CodePTIT phủ kín mọi kiểu Input dị (EOF không có $T$/$N$, mảng/ma trận rớt dòng, File `DATA.in`, 1 dòng $10^5$ số chống nổ `64.0 MB MLE`) và các thuật toán kinh điển (Sàng nguyên tố, Legendre, Bitwise, Tổ hợp/Hoán vị, BFS `deque`, Monotonic Stack, Cặp ngoặc, Phần tử chốt, Ma trận, OOP `Decimal` / chuẩn hóa tên / `datetime`).
    - Công thức toán học (KaTeX), gợi ý từng bước, cảnh báo bẫy dễ sai và code mẫu chuẩn AC.
-   - Tích hợp **Python 3 WebAssembly Sandbox (Pyodide)** chạy thử code ngay trên trình duyệt & link nộp trực tiếp tới từng bài trên CodePTIT.
+   - Tích hợp **Python 3 WebAssembly Sandbox (Pyodide)** chạy thử code ngay trên trình duyệt (hỗ trợ tự ánh xạ cả file `.in` ảo như `DATA.in`) & link nộp trực tiếp tới từng bài trên CodePTIT.

@@ -278,6 +278,128 @@ for _ in range(t):
     print("".join(reversed(chars)))`
   },
   {
+    code: "ICPC0104",
+    name: "TÌM SỐ NHỎ NHẤT",
+    level: "easy",
+    levelText: "Cơ bản",
+    category: "Xâu & Hệ cơ số",
+    algoTag: "Regex Tách số r'\\d+' & Bẫy số 0 đầu",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/ICPC0104",
+    statement: [
+      "Cho xâu ký tự $S$ có độ dài không quá $10^5$ gồm cả chữ cái và chữ số xen kẽ nhau. Hãy tìm <strong>số tự nhiên nhỏ nhất</strong> xuất hiện trong xâu $S$.",
+      "Ví dụ với $S =$ <code>12ab29cd19</code> thì các số trích ra được là $12, 29, 19 \\implies$ số nhỏ nhất là <code>12</code>."
+    ],
+    inputSpec: "Dòng đầu ghi số bộ test $T$ ($T \\le 100$). Mỗi bộ test ghi xâu $S$ trên một dòng (đảm bảo luôn có ít nhất một chữ số).",
+    outputSpec: "Với mỗi bộ test, in ra số nhỏ nhất tìm được trên một dòng.",
+    samples: [
+      {
+        input: "2\n12ab29cd19\nab123gh456cd",
+        output: "12\n123"
+      },
+      {
+        input: "2\na007b09c12\nxyz000abc5",
+        output: "7\n0"
+      }
+    ],
+    formula: "Trích xuất mọi cụm chữ số cực đại liên tiếp bằng <code>re.findall(r'\\d+', s)</code>, ép từng cụm sang <code>int</code> để loại chữ số <code>0</code> vô nghĩa ở đầu rồi lấy <code>min(...)</code>.",
+    hints: [
+      "Dùng <code>nums = [int(x) for x in re.findall(r'\\d+', s)]</code>: biểu thức <code>\\d+</code> tự động gom mọi dãy chữ số liền nhau thành 1 số duy nhất.",
+      "Hàm <code>int('007')</code> tự chuyển thành <code>7</code> và <code>int('000')</code> chuyển thành <code>0</code> chuẩn xác mà không cần cắt <code>lstrip('0')</code> thủ công.",
+      "In kết quả bằng <code>print(min(map(int, re.findall(r'\\d+', s))))</code>."
+    ],
+    trap: "Bẫy kinh điển gây WA: dùng <code>x.lstrip('0')</code> khiến chuỗi <code>'000'</code> biến thành chuỗi rỗng <code>''</code> (gây lỗi <code>ValueError</code> hoặc bị bỏ qua mất đáp án <code>0</code>), hoặc quên ép <code>int</code> khiến so sánh chuỗi <code>'123' < '29'</code>!",
+    solution: `import re
+import sys
+
+lines = sys.stdin.read().splitlines()
+if lines:
+    t = int(lines[0].strip())
+    out = []
+    for i in range(1, t + 1):
+        nums = map(int, re.findall(r"\\d+", lines[i]))
+        out.append(str(min(nums)))
+    sys.stdout.write("\\n".join(out) + "\\n")`
+  },
+  {
+    code: "PY01044",
+    name: "XỬ LÝ XÂU KÝ TỰ",
+    level: "easy",
+    levelText: "Cơ bản",
+    category: "Từ điển & Sắp xếp",
+    algoTag: "Tập hợp Hợp (|) & Giao (&) trên Xâu",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY01044",
+    statement: [
+      "Cho hai dòng văn bản (không phân biệt chữ hoa, chữ thường), các từ phân cách nhau bởi khoảng trắng.",
+      "Hãy liệt kê:<br/>• Dòng 1: Tập <strong>hợp</strong> các từ xuất hiện ở ít nhất một trong hai dòng theo thứ tự từ điển.<br/>• Dòng 2: Tập <strong>giao</strong> các từ cùng xuất hiện ở cả hai dòng theo thứ tự từ điển."
+    ],
+    inputSpec: "Gồm đúng 2 dòng văn bản (không có số bộ test $T$ ở đầu), mỗi dòng không quá 1000 ký tự.",
+    outputSpec: "Dòng 1 ghi tập hợp từ (in thường, tăng dần từ điển). Dòng 2 ghi tập giao từ (in thường, tăng dần từ điển).",
+    samples: [
+      {
+        input: "Lap trinh huong doi tuong\nNgon ngu lap trinh C++",
+        output: "c++ doi huong lap ngon ngu trinh tuong\nlap trinh"
+      }
+    ],
+    formula: "Đặt $A = \\text{set}(S_1.\\text{lower}().\\text{split}())$ và $B = \\text{set}(S_2.\\text{lower}().\\text{split}())$: $$\\text{Hợp} = \\text{sorted}(A \\cup B), \\qquad \\text{Giao} = \\text{sorted}(A \\cap B)$$",
+    hints: [
+      "Đưa cả hai dòng về chữ thường ngay khi đọc: <code>a = set(input().lower().split())</code> và <code>b = set(input().lower().split())</code>.",
+      "Trong Python, phép hợp hai <code>set</code> là <code>a | b</code>, phép giao là <code>a & b</code> (và phép hiệu là <code>a - b</code>).",
+      "In kết quả bằng <code>print(*sorted(a | b))</code> và <code>print(*sorted(a & b))</code>."
+    ],
+    trap: "Bài này KHÔNG có số bộ test $T$ ở dòng đầu — đọc nhầm <code>int(input())</code> sẽ gây <code>ValueError</code> (RTE) ngay lập tức! Ngoài ra từ <code>C++</code> không bị bỏ dấu <code>+</code> vì đề phân tách từ thuần túy theo khoảng trắng (<code>.split()</code>).",
+    solution: `a = set(input().lower().split())
+b = set(input().lower().split())
+print(*sorted(a | b))
+print(*sorted(a & b))`
+  },
+  {
+    code: "PY02066",
+    name: "BÀI TOÁN ĐẾM",
+    level: "easy",
+    levelText: "Cơ bản",
+    category: "Input Dị & Luồng File",
+    algoTag: "Input rớt dòng bất kỳ + Đánh dấu Set",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY02066",
+    statement: [
+      "Một em nhỏ tập đếm các số nguyên dương từ $1$ trở đi nhưng đôi khi bỏ sót một vài số. Cho dãy $N$ số nguyên dương khác nhau đã đếm theo thứ tự tăng dần.",
+      "Hãy liệt kê tất cả các số bị bỏ sót trong đoạn từ $1$ đến số lớn nhất mà em đã đếm. Nếu em đếm đầy đủ không thiếu số nào từ $1$ đến $\\max$, in ra <code>Excellent!</code>."
+    ],
+    inputSpec: "Dòng đầu ghi số $N$ ($1 \\le N \\le 100$). <strong>Các dòng tiếp theo</strong> ghi tổng cộng $N$ số nguyên dương (giá trị $\\le 200$), <strong>có thể chia ngẫu nhiên trên rất nhiều dòng</strong>!",
+    outputSpec: "In ra mỗi số bị thiếu trên từng dòng theo thứ tự tăng dần, hoặc in <code>Excellent!</code> nếu không thiếu số nào.",
+    samples: [
+      {
+        input: "7\n4 5 7 8 9\n10 11",
+        output: "1\n2\n3\n6"
+      },
+      {
+        input: "5\n1 2 3\n4\n5",
+        output: "Excellent!"
+      }
+    ],
+    formula: "Gọi $S$ là tập $N$ số đã đọc và $M = \\max(S)$. Tập các số bị bỏ sót là $\\{x \\in [1..M] \\mid x \\notin S\\}$.",
+    hints: [
+      "<strong>Đặc sản Input rớt dòng của CodePTIT:</strong> $N$ số không nằm trên 1 dòng duy nhất mà bị ngắt thành nhiều dòng dài ngắn bất kỳ! Hãy đọc toàn bộ luồng một lần bằng <code>toks = sys.stdin.read().split()</code>.",
+      "Lấy <code>n = int(toks[0])</code> và tập số <code>nums = set(map(int, toks[1 : 1 + n]))</code>.",
+      "Duyệt $x$ từ $1$ đến <code>max(nums)</code> để lọc các số không thuộc <code>nums</code>."
+    ],
+    trap: "Ai dùng <code>a = list(map(int, input().split()))</code> sẽ chỉ đọc được dòng đầu tiên (ví dụ 5 số thay vì 7 số), dẫn đến thiếu phần tử và WA 100%!",
+    solution: `import sys
+
+toks = sys.stdin.read().split()
+if toks:
+    n = int(toks[0])
+    nums = set(map(int, toks[1 : 1 + n]))
+    mx = max(nums)
+    missing = [str(x) for x in range(1, mx + 1) if x not in nums]
+    if not missing:
+        print("Excellent!")
+    else:
+        sys.stdout.write("\\n".join(missing) + "\\n")`
+  },
+  {
     code: "PY01046",
     name: "THÁP HÀ NỘI",
     level: "easy-med",
@@ -320,6 +442,76 @@ def hanoi(n: int, a: str, b: str, c: str):
 n = int(input())
 hanoi(n, "A", "B", "C")
 sys.stdout.write("\\n".join(out) + "\\n")`
+  },
+  {
+    code: "PY01072",
+    name: "BÀI TOÁN TỔ HỢP",
+    level: "easy-med",
+    levelText: "Cơ bản - Khá",
+    category: "Quay lui, Tổ hợp & BFS",
+    algoTag: "Loại trùng Set + itertools.combinations",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY01072",
+    statement: [
+      "Cho dãy số $A[]$ có $N$ phần tử (trong dãy có thể có nhiều phần tử bằng nhau). Hãy rút ra tập các giá trị <strong>khác nhau</strong> của $A[]$, sau đó liệt kê tất cả các <strong>tổ hợp chập $K$</strong> của tập giá trị khác nhau đó theo thứ tự từ điển tăng dần."
+    ],
+    inputSpec: "Dòng đầu ghi hai số $N$ và $K$ ($1 < K \\le N \\le 20$). Dòng thứ 2 ghi $N$ số nguyên dương ($\le 1000$).",
+    outputSpec: "Ghi ra lần lượt từng tổ hợp chập $K$ trên từng dòng, các số trong một tổ hợp sắp tăng dần và cách nhau một khoảng trắng.",
+    samples: [
+      {
+        input: "8 3\n2 4 4 3 5 1 3 4",
+        output: "1 2 3\n1 2 4\n1 2 5\n1 3 4\n1 3 5\n1 4 5\n2 3 4\n2 3 5\n2 4 5\n3 4 5"
+      }
+    ],
+    formula: "Đặt $U = \\text{sorted}(\\text{set}(A))$ với $|U| = M$. Sinh $\\binom{M}{K}$ bộ $(U_{i_1}, U_{i_2}, \\dots, U_{i_K})$ với $0 \\le i_1 < i_2 < \\dots < i_K < M$.",
+    hints: [
+      "Bước quan trọng nhất: loại bỏ phần tử trùng và sắp xếp tăng dần bằng <code>vals = sorted(set(map(int, toks[2 : 2 + n])))</code>.",
+      "Hàm chuẩn viết bằng C <code>itertools.combinations(vals, k)</code> tự động sinh các tổ hợp đúng theo thứ tự từ điển khi mảng đầu vào đã tăng dần!"
+    ],
+    trap: "Quên loại trùng <code>set(...)</code> trước khi gọi <code>combinations</code> sẽ sinh ra các tổ hợp trùng nhau và chứa 2 phần tử bằng nhau (như <code>4 4</code>) gây WA!",
+    solution: `from itertools import combinations
+import sys
+
+toks = sys.stdin.read().split()
+if toks:
+    n, k = int(toks[0]), int(toks[1])
+    vals = sorted(set(map(int, toks[2 : 2 + n])))
+    out = [" ".join(map(str, c)) for c in combinations(vals, k)]
+    sys.stdout.write("\\n".join(out) + "\\n")`
+  },
+  {
+    code: "PY01073",
+    name: "HOÁN VỊ KÝ TỰ",
+    level: "easy-med",
+    levelText: "Cơ bản - Khá",
+    category: "Quay lui, Tổ hợp & BFS",
+    algoTag: "Sinh Hoán vị itertools.permutations + Fast Out",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY01073",
+    statement: [
+      "Cho xâu ký tự $S$ chỉ gồm các chữ cái in hoa khác nhau đôi một và đã được sắp xếp theo thứ tự từ điển ($1 < |S| \\le 9$).",
+      "Hãy liệt kê tất cả các hoán vị của xâu $S$ theo đúng thứ tự từ điển."
+    ],
+    inputSpec: "Chỉ có một dòng duy nhất ghi xâu $S$ (không có khoảng trắng, độ dài tối đa 9).",
+    outputSpec: "Ghi ra mỗi hoán vị trên một dòng (tổng cộng $|S|!$ dòng).",
+    samples: [
+      {
+        input: "XYZ",
+        output: "XYZ\nXZY\nYXZ\nYZX\nZXY\nZYX"
+      }
+    ],
+    formula: "Số lượng hoán vị của $n$ ký tự phân biệt là $n!$. Với $n = 9 \\implies 9! = 362.880$ dòng kết quả.",
+    hints: [
+      "Vì xâu đầu vào $S$ đã có thứ tự từ điển, <code>itertools.permutations(s)</code> sinh trực tiếp các tuple ký tự theo đúng thứ tự từ điển chuẩn.",
+      "Với $|S| = 9$ có tới $362.880$ dòng: tuyệt đối không gọi <code>print()</code> $362.880$ lần! Hãy gom theo từng lô hoặc nối bằng <code>'\\n'.join(map(''.join, permutations(s)))</code> rồi ghi 1 lần qua <code>sys.stdout.write</code>."
+    ],
+    trap: "Gọi <code>print(''.join(p))</code> trực tiếp $362.880$ lần trên máy chấm CodePTIT tốn rất nhiều thời gian I/O (dễ sát ngưỡng TLE 2s), trong khi gộp <code>sys.stdout.write</code> chỉ mất ~0.08s!",
+    solution: `from itertools import permutations
+import sys
+
+s = sys.stdin.read().strip()
+if s:
+    sys.stdout.write("\\n".join(map("".join, permutations(s))) + "\\n")`
   },
   {
     code: "PY01076",
@@ -481,6 +673,150 @@ if tokens:
     sys.stdout.write("\\n".join(out) + "\\n")`
   },
   {
+    code: "PY02030",
+    name: "PHÂN CHIA NGUYÊN TỐ",
+    level: "easy-med",
+    levelText: "Cơ bản - Khá",
+    category: "Mảng, Stack & Hai con trỏ",
+    algoTag: "Loại trùng giữ thứ tự + Tổng tiền tố O(N)",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY02030",
+    statement: [
+      "Cho dãy số $A[]$ gồm $N$ số nguyên dương. Trước tiên, tạo dãy $B[]$ từ dãy $A[]$ bằng cách loại bỏ các phần tử trùng lặp nhưng <strong>giữ nguyên thứ tự xuất hiện đầu tiên</strong> của mỗi giá trị.",
+      "Hãy tìm chỉ số $i$ nhỏ nhất ($0 \\le i < |B|$) sao cho tổng các phần tử từ $B[0] \\dots B[i]$ là <strong>số nguyên tố</strong> VÀ tổng các phần tử còn lại từ $B[i+1] \\dots B[|B|-1]$ cũng là <strong>số nguyên tố</strong>. Nếu không tồn tại, in <code>NOT FOUND</code>."
+    ],
+    inputSpec: "Dòng đầu ghi $N$ ($1 \\le N \\le 500$). Dòng tiếp theo ghi $N$ số nguyên dương ($\\le 1000$).",
+    outputSpec: "In ra chỉ số $i$ nhỏ nhất thỏa mãn (đánh số từ $0$), hoặc in <code>NOT FOUND</code>.",
+    samples: [
+      {
+        input: "10\n3 6 7 3 4 7 3 6 4 4",
+        output: "0"
+      },
+      {
+        input: "10\n3 6 7 3 5 7 3 6 6 7",
+        output: "NOT FOUND"
+      }
+    ],
+    formula: "Mẹo Python 3.7+ loại trùng giữ nguyên thứ tự trong 1 dòng: <code>b = list(dict.fromkeys(a))</code>. Đặt $S = \\sum B$: tại bước $i$, cập nhật tổng tiền tố $L \\leftarrow L + B[i]$ và kiểm tra đồng thời $\\text{isPrime}(L) \\land \\text{isPrime}(S - L)$.",
+    hints: [
+      "Tuyệt đối không dùng <code>list(set(a))</code> vì <code>set</code> làm xáo trộn thứ tự xuất hiện ban đầu của mảng $B[]$!",
+      "Dùng <code>b = list(dict.fromkeys(a))</code> để thu được mảng $B$ sạch trùng và giữ nguyên 100% thứ tự xuất hiện.",
+      "Tính sẵn <code>total = sum(b)</code> rồi cộng dồn biến <code>left</code> để kiểm tra mỗi vị trí $i$ trong $O(1)$ thay vì tính lại <code>sum(b[:i+1])</code>."
+    ],
+    trap: "Ở vị trí cuối cùng $i = |B| - 1$, nửa bên phải rỗng có tổng $S - L = 0$ (không phải số nguyên tố), hàm <code>is_prime(n)</code> nhớ trả <code>False</code> cho mọi $n < 2$!",
+    solution: `import math
+import sys
+
+def is_prime(k: int) -> bool:
+    if k < 2:
+        return False
+    for d in range(2, math.isqrt(k) + 1):
+        if k % d == 0:
+            return False
+    return True
+
+toks = sys.stdin.read().split()
+if toks:
+    n = int(toks[0])
+    b = list(dict.fromkeys(map(int, toks[1 : 1 + n])))
+    total = sum(b)
+    left = 0
+    ans = -1
+    for i, val in enumerate(b):
+        left += val
+        if is_prime(left) and is_prime(total - left):
+            ans = i
+            break
+    print(ans if ans != -1 else "NOT FOUND")`
+  },
+  {
+    code: "PY02039",
+    name: "MA TRẬN - 1",
+    level: "easy-med",
+    levelText: "Cơ bản - Khá",
+    category: "Ma trận 2 chiều",
+    algoTag: "Nửa trên/dưới đường chéo chính + Token Stream",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY02039",
+    statement: [
+      "Cho ma trận vuông cấp $N \\times N$ gồm các số nguyên và ngưỡng cân đối $K$. Đường chéo chính chia ma trận thành hai nửa tam giác: nửa trên ($j > i$) và nửa dưới ($j < i$), không tính các phần tử nằm trên đường chéo chính ($i = j$).",
+      "Ma trận được gọi là cân đối theo ngưỡng $K$ nếu độ chênh lệch tuyệt đối giữa tổng nửa trên và tổng nửa dưới không vượt quá $K$. Hãy kiểm tra và in ra độ chênh lệch đó."
+    ],
+    inputSpec: "Dòng đầu ghi số $N$ ($2 < N \\le 50$). $N$ dòng tiếp theo ghi ma trận $N \\times N$. Dòng cuối cùng ghi số nguyên $K \\ge 0$.",
+    outputSpec: "Dòng 1 ghi <code>YES</code> nếu $|S_{\\text{trên}} - S_{\\text{dưới}}| \\le K$, ngược lại ghi <code>NO</code>. Dòng 2 ghi giá trị $|S_{\\text{trên}} - S_{\\text{dưới}}|$.",
+    samples: [
+      {
+        input: "5\n2 8 10 6 7\n6 3 2 6 9\n10 2 6 2 8\n9 9 7 9 8\n9 6 5 6 9\n5",
+        output: "YES\n3"
+      }
+    ],
+    formula: "$$S_{\\text{trên}} = \\sum_{0 \\le i < j < N} A_{i,j}, \\quad S_{\\text{dưới}} = \\sum_{0 \\le j < i < N} A_{i,j}, \\quad \\Delta = |S_{\\text{trên}} - S_{\\text{dưới}}|\\;\\; (\\text{Lưu ý bài PY02040 đường chéo phụ: } i + j < N - 1 \\text{ vs } i + j > N - 1)$$",
+    hints: [
+      "Trên CodePTIT, các bài ma trận đôi khi có <strong>dòng trống thừa hoặc hàng bị ngắt dòng</strong> trong file testcase chấm. Đọc bằng <code>it = iter(map(int, sys.stdin.read().split()))</code> giúp rút chính xác $N \\times N$ phần tử và số $K$ cuối cùng mà không bao giờ sợ lỗi ngắt dòng!",
+      "Thậm chí không cần lưu cả mảng 2 chiều: duyệt $i$ từ $0..N-1$, $j$ từ $0..N-1$, rút <code>val = next(it)</code> rồi cộng trực tiếp vào <code>up</code> (khi $j > i$) hoặc <code>down</code> (khi $j < i$)."
+    ],
+    trap: "Không cộng các phần tử nằm đúng trên đường chéo chính ($i == j$), và chú ý dòng 1 in <code>YES</code>/<code>NO</code> còn dòng 2 mới in độ lệch $\\Delta$.",
+    solution: `import sys
+
+toks = sys.stdin.read().split()
+if toks:
+    it = iter(map(int, toks))
+    n = next(it)
+    up = down = 0
+    for i in range(n):
+        for j in range(n):
+            val = next(it)
+            if j > i:
+                up += val
+            elif j < i:
+                down += val
+    k = next(it)
+    diff = abs(up - down)
+    print("YES" if diff <= k else "NO")
+    print(diff)`
+  },
+  {
+    code: "PYKT089",
+    name: "SẮP XẾP CHẴN LẺ",
+    level: "easy-med",
+    levelText: "Cơ bản - Khá",
+    category: "Input Dị & Luồng File",
+    algoTag: "Input ngắt dòng tùy ý + Sort giữ nguyên vị trí",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PYKT089",
+    statement: [
+      "Cho dãy số $A[]$ có $N$ phần tử nguyên. Hãy sắp xếp các <strong>số chẵn tăng dần</strong> và các <strong>số lẻ giảm dần</strong> sao cho vị trí chẵn/lẻ ban đầu trong dãy được giữ nguyên (tức ô nào ban đầu chứa số chẵn thì sau khi sắp xếp vẫn chứa số chẵn, ô nào ban đầu chứa số lẻ thì sau khi sắp xếp vẫn chứa số lẻ)."
+    ],
+    inputSpec: "Dòng đầu ghi số nguyên dương $N$ ($N \\le 1000$). <strong>Các dòng tiếp theo</strong> ghi đủ $N$ phần tử của dãy $A[]$ (dữ liệu thật trên máy chấm được ngắt thành nhiều dòng bất kỳ!).",
+    outputSpec: "Ghi ra trên một dòng dãy số sau khi sắp xếp, các phần tử cách nhau một khoảng trắng.",
+    samples: [
+      {
+        input: "10\n1 2 3 4 5 6 7 7 9 6",
+        output: "9 2 7 4 7 6 5 3 1 6"
+      },
+      {
+        input: "6\n5 8 1\n4\n2 9",
+        output: "9 2 5 4 8 1"
+      }
+    ],
+    formula: "Tách hai dãy con $E = \\text{sorted}(\\{x \\in A \\mid x \\bmod 2 = 0\\})$ và $O = \\text{sorted}(\\{x \\in A \\mid x \\bmod 2 = 1\\},\\; \\text{reverse}=\\text{True})$, sau đó dùng hai bộ lặp <code>iter(E)</code>, <code>iter(O)</code> lắp lại theo đúng mặt nạ tính chẵn lẻ của $A$.",
+    hints: [
+      "<strong>Bẫy Input kinh điển của bài PYKT089:</strong> Testcase chấm của bài này chia 1000 số thành mỗi dòng 10 số! Phải dùng <code>sys.stdin.read().split()</code> (hoặc <code>while len(a) < n: a.extend(...)</code>), tuyệt đối không gọi <code>input().split()</code> một lần!",
+      "Dùng <code>evens = iter(sorted(x for x in a if x % 2 == 0))</code> và <code>odds = iter(sorted((x for x in a if x % 2 != 0), reverse=True))</code>, rồi duyệt <code>[next(evens) if x % 2 == 0 else next(odds) for x in a]</code> cực gọn!"
+    ],
+    trap: " 90% lần nộp bị RTE (<code>IndexError</code>) ở bài này là do đọc mảng chỉ bằng 1 dòng <code>list(map(int, input().split()))</code> khi testcase bị xuống dòng giữa chừng!",
+    solution: `import sys
+
+toks = sys.stdin.read().split()
+if toks:
+    n = int(toks[0])
+    a = [int(x) for x in toks[1 : 1 + n]]
+    evens = iter(sorted(x for x in a if x % 2 == 0))
+    odds = iter(sorted((x for x in a if x % 2 != 0), reverse=True))
+    res = [next(evens) if x % 2 == 0 else next(odds) for x in a]
+    print(*res)`
+  },
+  {
     code: "PY01074",
     name: "TỔNG ƯỚC SỐ",
     level: "easy-med",
@@ -568,6 +904,50 @@ if __name__ == "__main__":
     solve()`
   },
   {
+    code: "PY04004",
+    name: "LỚP PHÂN SỐ - 2",
+    level: "easy-med",
+    levelText: "Cơ bản - Khá",
+    category: "Hướng đối tượng (OOP)",
+    algoTag: "Class & Rút gọn Phân số tối giản",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY04004",
+    statement: [
+      "Khai báo lớp <code>PhanSo</code> gồm hai thuộc tính tử số và mẫu số (các giá trị đều nguyên dương và không quá 18 chữ số).",
+      "Nhập vào hai phân số $p$ và $q$. Tính tổng $p + q$, rút gọn về phân số tối giản và in ra kết quả."
+    ],
+    inputSpec: "Một dòng gồm 4 số nguyên dương lần lượt là tử số, mẫu số của $p$ rồi đến tử số, mẫu số của $q$.",
+    outputSpec: "Ghi ra phân số tổng $p + q$ ở dạng tối giản <code>tu/mau</code>.",
+    samples: [
+      { input: "123 456 12 34", output: "1609/2584" }
+    ],
+    formula: "$$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}, \\qquad \\text{Rút gọn bởi } g = \\gcd(ad + bc,\\; bd)$$",
+    hints: [
+      "Ngay trong hàm khởi tạo <code>__init__(self, tu, mau)</code>, tính <code>g = math.gcd(tu, mau)</code> và lưu <code>self.tu = tu // g</code>, <code>self.mau = mau // g</code> để mọi đối tượng <code>PhanSo</code> luôn ở dạng tối giản!",
+      "Khi $b, d \\le 10^{18}$, tích $b \\times d$ có thể lên tới $10^{36}$ (tràn <code>long long</code> nếu code C++), nhưng BigInt của Python tính chính xác tuyệt đối không cần lo tràn số."
+    ],
+    trap: "Nhớ dùng phép chia nguyên <code>// g</code> (tuyệt đối không dùng <code>/ g</code> vì sẽ sinh số thực dạng <code>1609.0/2584.0</code> và mất độ chính xác với số 18 chữ số!).",
+    solution: `from math import gcd
+
+class PhanSo:
+    def __init__(self, tu: int, mau: int):
+        g = gcd(tu, mau)
+        self.tu = tu // g
+        self.mau = mau // g
+
+    def add(self, other: "PhanSo") -> "PhanSo":
+        return PhanSo(
+            self.tu * other.mau + other.tu * self.mau,
+            self.mau * other.mau,
+        )
+
+    def __str__(self) -> str:
+        return f"{self.tu}/{self.mau}"
+
+a, b, c, d = map(int, input().split())
+print(PhanSo(a, b).add(PhanSo(c, d)))`
+  },
+  {
     code: "PY02049",
     name: "ƯỚC SỐ CỦA GIAI THỪA",
     level: "med",
@@ -610,6 +990,58 @@ if tokens:
             exp += n
         out.append(str(exp))
     sys.stdout.write("\\n".join(out) + "\\n")`
+  },
+  {
+    code: "PY01067",
+    name: "SỐ 2 ƯU THẾ",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Quay lui, Tổ hợp & BFS",
+    algoTag: "Hàng đợi BFS collections.deque hệ tam phân",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY01067",
+    statement: [
+      "Hệ tam phân chỉ sử dụng ba chữ số <code>0</code>, <code>1</code>, <code>2</code>. Một số tự nhiên viết ở hệ tam phân (không có chữ số <code>0</code> vô nghĩa ở đầu) được gọi là <strong>Số 2 ưu thế</strong> nếu số lượng chữ số <code>2</code> chiếm <strong>nhiều hơn một nửa</strong> tổng số chữ số của số đó.",
+      "Cho số nguyên dương $N$ ($N < 1000$). Hãy liệt kê $N$ số 2 ưu thế đầu tiên theo thứ tự giá trị tăng dần."
+    ],
+    inputSpec: "Dòng đầu ghi số bộ test $T$ ($T \\le 20$). Mỗi bộ test ghi một số nguyên dương $N$ ($1 \\le N < 1000$).",
+    outputSpec: "Với mỗi bộ test, in ra trên một dòng $N$ số 2 ưu thế đầu tiên, cách nhau một khoảng trắng.",
+    samples: [
+      {
+        input: "2\n5\n10",
+        output: "2 22 122 202 212\n2 22 122 202 212 220 221 222 1222 2022"
+      }
+    ],
+    formula: "Duyệt theo chiều rộng (BFS) với <code>deque(['1', '2'])</code> luôn sinh các xâu tam phân theo độ dài tăng dần và trong cùng độ dài theo thứ tự từ điển $\\iff$ đúng thứ tự giá trị số tăng dần! Điều kiện nhận: $2 \\times \\text{count}(s, \\text{'2'}) > |s|$.",
+    hints: [
+      "Tiền xử lý sẵn mảng <code>res</code> gồm đủ $1000$ số 2 ưu thế đầu tiên <strong>một lần duy nhất ngoài vòng lặp test</strong>.",
+      "Mỗi bước lấy <code>s = q.popleft()</code>: nếu <code>s.count('2') * 2 > len(s)</code> thì đưa vào <code>res</code>; sau đó đẩy tiếp <code>s + '0'</code>, <code>s + '1'</code>, <code>s + '2'</code> vào cuối <code>deque</code>.",
+      "Với mỗi truy vấn $N$, chỉ cần cắt lát <code>' '.join(res[:n])</code> trong $O(N)$!"
+    ],
+    trap: "Cùng tư tưởng BFS bằng <code>deque</code> này áp dụng trực tiếp cho mọi bài sinh Số Lộc Phát (<code>6</code>, <code>8</code>) hoặc tìm Bội số nhỏ nhất chỉ gồm chữ số <code>0</code> và <code>9</code>! Không bao giờ duyệt trâu từng số tự nhiên $1, 2, 3, \\dots$ rồi đổi sang hệ 3 vì số thứ 1000 cực lớn sẽ gây TLE!",
+    solution: `from collections import deque
+import sys
+
+def solve():
+    res = []
+    q = deque(["1", "2"])
+    while len(res) < 1000:
+        s = q.popleft()
+        if s.count("2") * 2 > len(s):
+            res.append(s)
+        q.append(s + "0")
+        q.append(s + "1")
+        q.append(s + "2")
+
+    toks = sys.stdin.read().split()
+    if not toks:
+        return
+    t = int(toks[0])
+    out = [" ".join(res[: int(toks[i])]) for i in range(1, t + 1)]
+    sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
   },
   {
     code: "ICPC0108",
@@ -665,6 +1097,170 @@ def solve():
                     l += 1
                 else:
                     r -= 1
+        out.append(str(ans))
+    sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
+  },
+  {
+    code: "PY02050",
+    name: "ĐOẠN LIÊN TIẾP NHỎ HƠN",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Mảng, Stack & Hai con trỏ",
+    algoTag: "Ngăn xếp đơn điệu (Monotonic Stack) O(N)",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY02050",
+    statement: [
+      "Cho dãy số $A[]$ có $N$ phần tử. Với mỗi vị trí $i$ ($0 \\le i < N$), hãy tính độ dài đoạn liên tiếp dài nhất các phần tử đứng ngay trước $i$ (tính cả chính $A[i]$) mà mọi phần tử trong đoạn đó đều <strong>nhỏ hơn hoặc bằng</strong> $A[i]$."
+    ],
+    inputSpec: "Dòng đầu ghi số bộ test $T$ ($T \\le 10$). Mỗi test gồm dòng đầu ghi $N$ ($1 \\le N \\le 10^5$), dòng tiếp theo ghi $N$ số nguyên dương ($A[i] \\le 10^6$).",
+    outputSpec: "Với mỗi bộ test, in ra $N$ giá trị kết quả tương ứng trên một dòng, cách nhau một khoảng trắng.",
+    samples: [
+      {
+        input: "1\n7\n100 80 60 70 60 75 85",
+        output: "1 1 1 2 1 4 6"
+      }
+    ],
+    formula: "Gọi $p(i) < i$ là chỉ số gần nhất bên trái sao cho $A[p(i)] > A[i]$ (nếu không tồn tại thì $p(i) = -1$). Khi đó độ dài cần tìm tại $i$ chính là: $$\\text{span}[i] = i - p(i)$$",
+    hints: [
+      "Duy trì một <strong>Ngăn xếp đơn điệu giảm ngặt</strong> <code>st = []</code> lưu các <strong>chỉ số</strong> (index).",
+      "Khi xét phần tử $A[i]$: chừng nào ngăn xếp chưa rỗng và <code>a[st[-1]] <= a[i]</code> thì <code>st.pop()</code> (vì các phần tử nhỏ hơn hoặc bằng $A[i]$ này bị $A[i]$ che khuất hoàn toàn đối với mọi phần tử phía sau).",
+      "Sau khi pop xong: nếu <code>st</code> rỗng thì $\\text{span}[i] = i + 1$, ngược lại $\\text{span}[i] = i - \\text{st}[-1]$. Rồi đẩy <code>st.append(i)</code>. Mỗi chỉ số vào và ra khỏi stack tối đa 1 lần $\\implies O(N)$!"
+    ],
+    trap: "Duyệt lùi <code>while j >= 0 and a[j] <= a[i]</code> trên mảng tăng dần $1, 2, \\dots, 10^5$ sẽ suy biến thành $O(N^2) \\approx 5 \\times 10^9$ phép toán gây TLE 100%!",
+    solution: `import sys
+
+def solve():
+    toks = sys.stdin.read().split()
+    if not toks:
+        return
+    it = iter(map(int, toks))
+    t = next(it)
+    out = []
+    for _ in range(t):
+        n = next(it)
+        a = [next(it) for _ in range(n)]
+        st = []
+        span = [0] * n
+        for i, val in enumerate(a):
+            while st and a[st[-1]] <= val:
+                st.pop()
+            span[i] = i + 1 if not st else i - st[-1]
+            st.append(i)
+        out.append(" ".join(map(str, span)))
+    sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
+  },
+  {
+    code: "PY03014",
+    name: "BIỂU THỨC",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Mảng, Stack & Hai con trỏ",
+    algoTag: "Stack đánh số cặp dấu ngoặc ()",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY03014",
+    statement: [
+      "Cho một biểu thức số học hợp lệ có chứa các cặp dấu ngoặc tròn <code>(</code> và <code>)</code> cùng các chữ cái, chữ số, phép toán và khoảng trắng.",
+      "Ta đánh số thứ tự các dấu mở ngoặc <code>(</code> từ trái sang phải lần lượt là $1, 2, 3, \\dots$; mỗi dấu đóng ngoặc <code>)</code> sẽ mang cùng số thứ tự với dấu mở ngoặc tương ứng của nó. Hãy in ra dãy số thứ tự của tất cả các dấu ngoặc theo thứ tự xuất hiện từ trái sang phải."
+    ],
+    inputSpec: "Dòng đầu ghi số bộ test $T$ ($T \\le 100$). $T$ dòng tiếp theo, mỗi dòng ghi một biểu thức có độ dài không quá $10^5$ (lưu ý biểu thức có chứa khoảng trắng!).",
+    outputSpec: "Với mỗi bộ test, in ra thứ tự các dấu ngoặc cách nhau bởi một khoảng trắng trên từng dòng.",
+    samples: [
+      {
+        input: "2\n(a + (b *c) ) + (d/e)\n( ( () ) ( () ) )",
+        output: "1 2 2 1 3 3\n1 2 3 3 2 4 5 5 4 1"
+      }
+    ],
+    formula: "Gặp <code>'('</code>: tăng biến đếm $\\text{cnt} \\leftarrow \\text{cnt} + 1$, đẩy $\\text{cnt}$ vào Stack và ghi nhận $\\text{cnt}$. Gặp <code>')'</code>: lấy đỉnh Stack <code>top = st.pop()</code> và ghi nhận <code>top</code>.",
+    hints: [
+      "Vì biểu thức chứa dấu cách (như <code>(a + (b *c) )</code>), tuyệt đối KHÔNG đọc bằng <code>sys.stdin.read().split()</code>! Hãy đọc theo dòng bằng <code>splitlines()</code> và bỏ qua các dòng rỗng (nếu có).",
+      "Mọi ký tự khác ngoài <code>'('</code> và <code>')'</code> đều bỏ qua hoàn toàn."
+    ],
+    trap: "Bẫy đọc Input: nhiều testcase trên CodePTIT có dòng trống ngay sau dòng ghi số $T$, nên dùng bộ lọc <code>lines = [ln for ln in sys.stdin.read().splitlines() if ln.strip()]</code> sẽ tránh sạch lỗi đọc phải dòng rỗng!",
+    solution: `import sys
+
+def solve():
+    lines = [ln for ln in sys.stdin.read().splitlines() if ln.strip()]
+    if not lines:
+        return
+    t = int(lines[0])
+    out = []
+    for i in range(1, 1 + t):
+        s = lines[i]
+        st = []
+        cnt = 0
+        res = []
+        for ch in s:
+            if ch == "(":
+                cnt += 1
+                st.append(cnt)
+                res.append(str(cnt))
+            elif ch == ")":
+                res.append(str(st.pop()))
+        out.append(" ".join(res))
+    sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
+  },
+  {
+    code: "PYKT12019",
+    name: "PHẦN TỬ CHỐT",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Mảng, Stack & Hai con trỏ",
+    algoTag: "Tiền tố Max-Left & Hậu tố Min-Right O(N)",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PYKT12019",
+    statement: [
+      "Trong thuật toán phân hoạch QuickSort, một phần tử $A[i]$ đứng đúng vị trí chốt (pivot) nếu toàn bộ các phần tử đứng <strong>bên trái</strong> nó đều <strong>nhỏ hơn hoặc bằng</strong> $A[i]$, đồng thời toàn bộ các phần tử đứng <strong>bên phải</strong> nó đều <strong>lớn hơn hẳn</strong> $A[i]$.",
+      "Cho dãy $A[]$ gồm $N$ phần tử nguyên dương. Hãy đếm xem có bao nhiêu phần tử trong dãy thỏa mãn tính chất phần tử chốt."
+    ],
+    inputSpec: "Dòng đầu ghi số bộ test $T$ ($T \\le 10$). Mỗi bộ test gồm dòng đầu ghi $N$ ($1 \\le N \\le 10^5$), dòng tiếp theo ghi $N$ số nguyên dương ($1 \\le A[i] \\le 10^9$).",
+    outputSpec: "Với mỗi bộ test, in ra số lượng phần tử chốt tìm được trên một dòng.",
+    samples: [
+      {
+        input: "3\n3\n1 1 1\n3\n1 2 3\n7\n2 1 3 4 6 5 7",
+        output: "1\n3\n3"
+      }
+    ],
+    formula: "Đặt $L_i = \\max_{0 \\le j < i} A_j$ (với $L_0 = -\\infty$) và $R_i = \\min_{i < k < N} A_k$ (với $R_{N-1} = +\\infty$). Khi đó $A_i$ là phần tử chốt $\\iff L_i \\le A_i < R_i$.",
+    hints: [
+      "Chú ý sự bất đối xứng rất tinh tế trong định nghĩa (nhìn ngay test mẫu <code>1 1 1</code> ra đáp án <code>1</code>!): bên trái cho phép dấu bằng ($\\le A[i]$), nhưng bên phải phải <strong>lớn hơn ngặt</strong> ($> A[i]$). Do đó trong <code>1 1 1</code> chỉ có phần tử cuối cùng thỏa mãn!",
+      "Dùng 1 vòng lặp từ phải sang trái để dựng mảng <code>min_right[i]</code>, sau đó duyệt từ trái sang phải giữ biến <code>cur_max</code> để kiểm tra trực tiếp mà không cần mảng thứ hai."
+    ],
+    trap: "Viết nhầm điều kiện bên phải thành <code><= min_right[i]</code> sẽ khiến test <code>1 1 1</code> in ra <code>3</code> thay vì <code>1</code> và bị WA ngay từ test đầu!",
+    solution: `import sys
+
+def solve():
+    toks = sys.stdin.read().split()
+    if not toks:
+        return
+    it = iter(map(int, toks))
+    t = next(it)
+    out = []
+    INF = 10**18
+    for _ in range(t):
+        n = next(it)
+        a = [next(it) for _ in range(n)]
+        min_right = [INF] * n
+        cur_min = INF
+        for i in range(n - 1, -1, -1):
+            min_right[i] = cur_min
+            if a[i] < cur_min:
+                cur_min = a[i]
+        ans = 0
+        cur_max = -INF
+        for i, val in enumerate(a):
+            if val >= cur_max and val < min_right[i]:
+                ans += 1
+            if val > cur_max:
+                cur_max = val
         out.append(str(ans))
     sys.stdout.write("\\n".join(out) + "\\n")
 
@@ -823,48 +1419,380 @@ if __name__ == "__main__":
     solve()`
   },
   {
-    code: "PY04004",
-    name: "LỚP PHÂN SỐ - 2",
+    code: "PY03007",
+    name: "XỬ LÝ VĂN BẢN",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Input Dị & Luồng File",
+    algoTag: "Đọc đa dòng đến EOF + Regex tách câu [.?!]",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY03007",
+    statement: [
+      "Cho một đoạn văn bản tiếng Việt không dấu gồm nhiều dòng (không cho trước số lượng dòng, đọc đến hết luồng dữ liệu <code>EOF</code>). Mỗi câu trong văn bản kết thúc bằng một trong ba dấu ngắt câu: dấu chấm (<code>.</code>), dấu chấm hỏi (<code>?</code>) hoặc dấu chấm cảm (<code>!</code>). Các dấu khác như dấu phẩy (<code>,</code>), hai chấm (<code>:</code>)... vẫn giữ nguyên gắn liền với từ.",
+      "Hãy chuẩn hóa và in ra mỗi câu trên một dòng riêng biệt sao cho:<br/>• Ký tự đầu tiên của câu viết hoa, toàn bộ các ký tự còn lại viết thường.<br/>• Giữa các từ trong câu chỉ có đúng 1 khoảng trắng, không còn dấu ngắt câu <code>. ? !</code> ở cuối dòng, bỏ qua các câu rỗng."
+    ],
+    inputSpec: "Văn bản gồm nhiều dòng bất kỳ chứa khoảng trắng thừa, tab, xuống dòng giữa câu, đọc liên tục tới khi kết thúc file (<code>EOF</code>).",
+    outputSpec: "In ra từng câu đã chuẩn hóa trên từng dòng (không in dấu <code>.</code>, <code>?</code>, <code>!</code> cuối câu).",
+    samples: [
+      {
+        input: "ky thi LAP TRINH ICPC PTIT  bat dau to chuc     tu     nam 2010. nhu vay, nam nay la          tron 10 nam!\n    vay CO PHAI NAM NAY LA KY THI LAN THU 10?        khong phai! nam nay la KY THI LAN THU 11.",
+        output: "Ky thi lap trinh icpc ptit bat dau to chuc tu nam 2010\nNhu vay, nam nay la tron 10 nam\nVay co phai nam nay la ky thi lan thu 10\nKhong phai\nNam nay la ky thi lan thu 11"
+      }
+    ],
+    formula: "Đọc trọn luồng tới EOF bằng <code>doc = sys.stdin.read()</code> $\\longrightarrow$ cắt câu theo <code>re.split(r'[.?!]', doc)</code> $\\longrightarrow$ gom khoảng trắng đa dòng bằng <code>' '.join(s.split()).capitalize()</code>.",
+    hints: [
+      "<strong>Tại sao không được xử lý theo từng dòng <code>input()</code>?</strong> Vì một câu có thể bắt đầu ở cuối dòng 1 và mới gặp dấu <code>?</code> kết thúc ở giữa dòng 2! Phải đọc toàn bộ văn bản thành 1 chuỗi lớn <code>sys.stdin.read()</code> trước rồi mới tách câu.",
+      "Hàm <code>s.split()</code> không tham số tự động xóa mọi dấu cách thừa, ký tự tab <code>\\t</code> và ký tự xuống dòng <code>\\n</code> bên trong câu.",
+      "Phương thức <code>' '.join(words).capitalize()</code> tự động viết hoa đúng ký tự đầu tiên và hạ thường toàn bộ phần còn lại của câu!"
+    ],
+    trap: "Đừng xóa nhầm dấu phẩy <code>,</code> (nhìn câu 2 trong mẫu: <code>Nhu vay, nam nay la tron 10 nam</code> vẫn giữ nguyên dấu phẩy sau chữ <code>vay,</code>)!",
+    solution: `import re
+import sys
+
+def solve():
+    doc = sys.stdin.read()
+    if not doc:
+        return
+    out = []
+    for raw_sentence in re.split(r"[.?!]", doc):
+        words = raw_sentence.split()
+        if words:
+            out.append(" ".join(words).capitalize())
+    if out:
+        sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
+  },
+  {
+    code: "PYKT098",
+    name: "LOẠI BỎ SỐ NGUYÊN",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Input Dị & Luồng File",
+    algoTag: "Đọc File DATA.in + Bẫy giới hạn int 32-bit",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PYKT098",
+    statement: [
+      "Cho file dữ liệu văn bản <code>DATA.in</code> có rất nhiều dòng, nội dung gồm các từ chữ cái và các con số trộn lẫn nhau, phân tách bởi khoảng trắng hoặc xuống dòng.",
+      "Hãy lọc bỏ tất cả các từ có thể biểu diễn được ở kiểu <strong>số nguyên <code>int</code> chuẩn (32-bit có dấu)</strong>, giữ lại các từ còn lại và in ra trên một dòng theo <strong>thứ tự từ điển tăng dần</strong>."
+    ],
+    inputSpec: "Đọc trực tiếp từ file văn bản <code>DATA.in</code> trong thư mục chạy (không đọc từ bàn phím trên máy chấm CodePTIT). <em>(Trong khung chạy thử trên web này, ô Input đóng vai trò nội dung của file <code>DATA.in</code>)</em>.",
+    outputSpec: "In ra trên một dòng các từ còn lại sau khi sắp xếp theo thứ tự từ điển tăng dần, cách nhau một khoảng trắng.",
+    samples: [
+      {
+        input: "12 3 4 5 6 7\nAaa 1 1 Bbb XXX yyy 5 5\n999999999999999999999999\n9",
+        output: "999999999999999999999999 Aaa Bbb XXX yyy"
+      }
+    ],
+    formula: "Một token $w$ bị loại bỏ khi và chỉ khi $w$ ép kiểu hợp lệ sang số nguyên $v = \\text{int}(w)$ VÀ nằm trong miền 32-bit có dấu: $$-2^{31} \\le v \\le 2^{31} - 1 \\iff -2147483648 \\le v \\le 2147483647$$",
+    hints: [
+      "<strong>Bẫy đặc sản đề dịch từ C++/Java sang Python trên CodePTIT:</strong> Trong Python kiểu <code>int</code> không có giới hạn tràn số, nên nếu chỉ viết <code>w.isdigit()</code> để loại bỏ số thì chuỗi <code>999999999999999999999999</code> (vượt 32-bit!) sẽ bị xóa mất và dính <strong>WA</strong> ngay!",
+      "Viết hàm kiểm tra <code>is_int32(w)</code> bằng khối <code>try ... except ValueError:</code> kết hợp kiểm tra <code>-2147483648 <= val <= 2147483647</code>.",
+      "Các token giữ lại được sắp xếp theo <strong>thứ tự từ điển chuỗi ASCII</strong> (<code>res.sort()</code>), trong đó chữ số <code>'9...'</code> đứng trước chữ hoa <code>'A...'</code>, chữ hoa đứng trước chữ thường <code>'y...'</code>."
+    ],
+    trap: "Trên CodePTIT bắt buộc mở đúng tên file <code>open('DATA.in', 'r')</code> (phân biệt chữ hoa/thường trên máy chấm Linux: viết <code>data.in</code> sẽ bị lỗi <code>FileNotFoundError</code> $\\to$ RTE!).",
+    solution: `def is_int32(token: str) -> bool:
+    try:
+        val = int(token)
+        return -2147483648 <= val <= 2147483647
+    except ValueError:
+        return False
+
+with open("DATA.in", "r", encoding="utf-8") as f:
+    tokens = f.read().split()
+
+kept = [w for w in tokens if not is_int32(w)]
+kept.sort()
+print(" ".join(kept))`
+  },
+  {
+    code: "ICPC0109",
+    name: "MIN TRIPLE",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Input Dị & Luồng File",
+    algoTag: "1 dòng 10⁵ số · Chống nổ trần 64MB MLE & TLE",
+    limits: "1s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/ICPC0109",
+    statement: [
+      "Cho mảng $A[]$ gồm $N$ số nguyên ($3 \\le N \\le 10^5$, $-10^8 \\le A[i] \\le 10^8$). Hãy tìm <strong>tổng của bộ 3 phần tử nhỏ nhất</strong> trong mảng $A[]$ (tức $A_{i_1} + A_{i_2} + A_{i_3}$ với 3 chỉ số phân biệt có giá trị nhỏ nhất)."
+    ],
+    inputSpec: "Dòng đầu đưa vào số lượng bộ test $T$ ($1 \\le T \\le 100$). Mỗi bộ test gồm dòng đầu ghi $N$ và dòng tiếp theo ghi $N$ số nguyên $A[i]$ trên một dòng siêu dài.",
+    outputSpec: "Với mỗi bộ test, in ra tổng 3 phần tử nhỏ nhất trên một dòng.",
+    samples: [
+      {
+        input: "2\n7\n1 2 3 0 -1 8 10\n7\n9 8 20 3 4 -1 0",
+        output: "0\n2"
+      }
+    ],
+    formula: "Trích mẫu nhanh 32 cửa sổ trên dòng <code>bytes</code> để lấy cận trên chặt $m_3$, sau đó dùng bộ máy Regex tầng C lọc trực tiếp các số $< m_3$ trên <code>bytes</code> mà <strong>không bao giờ gọi <code>line.split()</code> hay tạo <code>list</code> $10^5$ phần tử</strong>!",
+    hints: [
+      "<strong>Tại sao bài này là \"trùm cuối\" TLE & MLE của Python trên CodePTIT?</strong> Một dòng $10^5$ số dài gần 1 MB; nếu viết <code>list(map(int, input().split()))</code>, Python cấp phát đồng thời danh sách $10^5$ chuỗi + $10^5$ đối tượng <code>int</code> qua $T$ bộ test $\\to$ chạm trần <strong>64.0 MB MLE</strong> hoặc quá <strong>1.0s TLE</strong>!",
+      "Kỹ thuật thực chiến đã kiểm chứng AC trên máy chấm DLab (áp dụng tương tự cho <code>ICPC0110 — MAX TRIPLE</code>):<br/>1) Với dòng ngắn: dùng trực tiếp <code>sum(heapq.nsmallest(3, map(int, ...)))</code>.<br/>2) Với dòng khổng lồ ($\ge 150\\text{ KB}$): lấy mẫu 32 lát cắt 1 KB để tìm ngưỡng nhỏ thứ ba $m_3$, rồi dùng <code>re.findall</code> trên <code>bytes</code> (chạy 100% ở tốc độ C) chỉ trích xuất những con số nhỏ hơn $m_3$!"
+    ],
+    trap: "Trên CodePTIT, nếu nộp lại một file có <strong>cùng độ dài ký tự và nội dung giống hệt</strong> lần nộp TLE cũ, hệ thống có thể giữ nguyên kết quả cache cũ — khi tối ưu hãy chỉnh cấu trúc code thật sự thay vì nộp lại y nguyên!",
+    solution: `import gc
+import heapq
+import re
+import sys
+
+NEG_ALL = re.compile(b" -\\\\d+(?= )")
+NEG_NINE = re.compile(b" -1\\\\d{8,}(?= )")
+
+def same_len_le_rx(s_num: str) -> str:
+    L = len(s_num)
+    def rec(idx: int) -> str:
+        if idx == L - 1:
+            d = s_num[idx]
+            return d if d == "0" else f"[0-{d}]"
+        d = int(s_num[idx])
+        lo = 1 if (idx == 0 and L > 1) else 0
+        rem = L - 1 - idx
+        tail = r"\\d" if rem == 1 else f"\\\\d{{{rem}}}"
+        parts = []
+        if d > lo:
+            hi = d - 1
+            parts.append((str(lo) if lo == hi else f"[{lo}-{hi}]") + tail)
+        parts.append(f"{d}{rec(idx + 1)}")
+        return "(?:" + "|".join(parts) + ")" if len(parts) > 1 else parts[0]
+    return rec(0)
+
+def same_len_ge_rx(s_num: str) -> str:
+    L = len(s_num)
+    def rec(idx: int) -> str:
+        if idx == L - 1:
+            d = s_num[idx]
+            return "9" if d == "9" else f"[{d}-9]"
+        d = int(s_num[idx])
+        rem = L - 1 - idx
+        tail = r"\\d" if rem == 1 else f"\\\\d{{{rem}}}"
+        parts = []
+        if d < 9:
+            lo = d + 1
+            parts.append(("9" if lo == 9 else f"[{lo}-9]") + tail)
+        parts.append(f"{d}{rec(idx + 1)}")
+        return "(?:" + "|".join(parts) + ")" if len(parts) > 1 else parts[0]
+    return rec(0)
+
+def solve_fast_line(raw: bytes) -> int:
+    if b"\\t" in raw:
+        raw = raw.replace(b"\\t", b" ")
+    s = b" " + raw.strip() + b" "
+    L = len(s)
+    samp = []
+    step = L // 32
+    if step >= 512:
+        win = min(1024, step)
+        for ki in range(32):
+            st, en = ki * step, ki * step + win
+            if st > 0:
+                while st < en and s[st] > 32:
+                    st += 1
+            if en < L:
+                while en > st and s[en - 1] > 32:
+                    en -= 1
+            if st < en:
+                samp.extend(map(int, s[st:en].split()))
+    if len(samp) < 3:
+        return sum(heapq.nsmallest(3, map(int, s.split())))
+    m3 = heapq.nsmallest(3, samp)[2]
+    target = m3 - 1
+    if target < 0:
+        st_s = str(-target)
+        lt = len(st_s)
+        found = []
+        if lt == 8:
+            found.extend(map(int, NEG_NINE.findall(s)))
+        elif lt < 8:
+            found.extend(map(int, re.findall(b" -\\\\d{" + str(lt + 1).encode() + b",}(?= )", s)))
+        if len(found) < 3:
+            found.extend(map(int, re.findall(b" -" + same_len_ge_rx(st_s).encode() + b"(?= )", s)))
+    else:
+        found = [int(x) for x in NEG_ALL.findall(s)] if b"-" in s else []
+        if len(found) < 3:
+            st_s = str(target)
+            lt = len(st_s)
+            if lt >= 2:
+                short_pat = f" (?:0|[1-9]\\\\d{{0,{lt - 2}}})(?= )".encode()
+                found.extend(map(int, re.findall(short_pat, s)))
+            if len(found) < 3:
+                found.extend(map(int, re.findall(b" " + same_len_le_rx(st_s).encode() + b"(?= )", s)))
+    return sum(heapq.nsmallest(3, found)) if len(found) >= 3 else sum(found) + m3 * (3 - len(found))
+
+def read_nonempty(bio):
+    while True:
+        ln = bio.readline()
+        if not ln or ln.strip():
+            return ln
+
+def iter_n(bio, init_toks, n):
+    yield from map(int, init_toks)
+    seen = len(init_toks)
+    while seen < n:
+        ln = read_nonempty(bio)
+        if not ln:
+            break
+        toks = ln.split()
+        seen += len(toks)
+        yield from map(int, toks)
+
+def solve():
+    gc.disable()
+    bio = sys.stdin.buffer
+    first = read_nonempty(bio)
+    if not first:
+        return
+    t = int(first.split()[0])
+    out = []
+    for _ in range(t):
+        nline = read_nonempty(bio)
+        if not nline:
+            break
+        ntoks = nline.split()
+        n = int(ntoks[0])
+        if len(ntoks) > 1:
+            out.append(str(sum(heapq.nsmallest(3, iter_n(bio, ntoks[1:], n)))))
+        else:
+            line = read_nonempty(bio)
+            if not line:
+                break
+            if len(line) >= 150000 and line.count(b" ") >= n - 1:
+                out.append(str(solve_fast_line(line)))
+            else:
+                toks = line.split()
+                if len(toks) >= n:
+                    out.append(str(sum(heapq.nsmallest(3, map(int, toks)))))
+                else:
+                    out.append(str(sum(heapq.nsmallest(3, iter_n(bio, toks, n)))))
+    sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
+  },
+  {
+    code: "PY04007",
+    name: "LỚP MATRIX - 1",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Ma trận 2 chiều",
+    algoTag: "OOP Ma trận & Nhân chuyển vị A × Aᵀ",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY04007",
+    statement: [
+      "Khai báo lớp <code>Matrix</code> biểu diễn ma trận nguyên kích thước $N \\times M$. Với mỗi ma trận $A$ nhập vào, hãy tính tích của ma trận $A$ với <strong>ma trận chuyển vị</strong> $A^T$ của chính nó (kết quả là ma trận vuông đối xứng cấp $N \\times N$)."
+    ],
+    inputSpec: "Dòng đầu ghi số bộ test $T$ ($T \\le 20$). Mỗi bộ test gồm dòng đầu ghi hai số $N, M$ ($1 \\le N, M \\le 50$), tiếp theo là $N$ dòng, mỗi dòng $M$ số nguyên ($\\le 100$).",
+    outputSpec: "Với mỗi bộ test, in ra ma trận tích $C = A \\times A^T$ gồm $N$ dòng, mỗi dòng $N$ số cách nhau một khoảng trắng.",
+    samples: [
+      {
+        input: "1\n2 2\n1 2\n3 4",
+        output: "5 11\n11 25"
+      }
+    ],
+    formula: "Vì $(A^T)_{k,j} = A_{j,k}$, phần tử $(i, j)$ của tích $C = A \\times A^T$ chính là tích vô hướng của hàng $i$ và hàng $j$ của $A$: $$C_{i,j} = \\sum_{k=0}^{M-1} A_{i,k} \\cdot A_{j,k} = C_{j,i}$$",
+    hints: [
+      "Không cần tạo riêng ma trận chuyển vị $A^T$ trong bộ nhớ: chỉ cần lấy tích vô hướng hai hàng <code>sum(x * y for x, y in zip(a[i], a[j]))</code>!",
+      "Tối ưu gấp đôi tốc độ: vì $C$ là ma trận đối xứng ($C_{i,j} = C_{j,i}$), chỉ cần tính với $j \\ge i$ rồi gán đồng thời <code>c[i][j] = c[j][i] = s</code>."
+    ],
+    trap: "Đọc dữ liệu bằng bộ lặp token <code>iter(map(int, sys.stdin.read().split()))</code> để tránh lỗi nếu testcase trên máy chấm có dòng trống giữa hai bộ test.",
+    solution: `import sys
+
+class Matrix:
+    def __init__(self, n: int, m: int, a: list):
+        self.n = n
+        self.m = m
+        self.a = a
+
+    def mul_transpose(self) -> list:
+        n, a = self.n, self.a
+        c = [[0] * n for _ in range(n)]
+        for i in range(n):
+            ri = a[i]
+            for j in range(i, n):
+                s = sum(x * y for x, y in zip(ri, a[j]))
+                c[i][j] = c[j][i] = s
+        return c
+
+def solve():
+    toks = sys.stdin.read().split()
+    if not toks:
+        return
+    it = iter(map(int, toks))
+    t = next(it)
+    out = []
+    for _ in range(t):
+        n, m = next(it), next(it)
+        a = [[next(it) for _ in range(m)] for _ in range(n)]
+        for row in Matrix(n, m, a).mul_transpose():
+            out.append(" ".join(map(str, row)))
+    sys.stdout.write("\\n".join(out) + "\\n")
+
+if __name__ == "__main__":
+    solve()`
+  },
+  {
+    code: "PY04014",
+    name: "BẢNG ĐIỂM",
     level: "med",
     levelText: "Trung bình",
     category: "Hướng đối tượng (OOP)",
-    algoTag: "Class & Rút gọn Phân số tối giản",
+    algoTag: "Bẫy sai số float chia 12 · Decimal ROUND_HALF_UP",
     limits: "2s · 64.0 MB",
-    url: "https://code.ptit.edu.vn/submit/PY04004",
+    url: "https://code.ptit.edu.vn/submit/PY04014",
     statement: [
-      "Khai báo lớp <code>PhanSo</code> gồm hai thuộc tính tử số và mẫu số (các giá trị đều nguyên dương và không quá 18 chữ số).",
-      "Nhập vào hai phân số $p$ và $q$. Tính tổng $p + q$, rút gọn về phân số tối giản và in ra kết quả."
+      "Trường THCS XYZ lập bảng điểm tổng kết cho $N$ học sinh. Mỗi học sinh có mã tự động từ <code>HS01</code>, họ tên và điểm tổng kết 10 môn học (Toán, Tiếng Việt, Ngoại ngữ, Vật lý, Hóa học, Sinh học, Lịch sử, Địa, GDCD, Công nghệ), trong đó <strong>2 môn đầu (Toán, Tiếng Việt) tính hệ số 2</strong>, 8 môn còn lại hệ số 1.",
+      "Điểm trung bình được làm tròn đến <strong>1 chữ số thập phân</strong> và xếp loại: $\\ge 9.0$: <code>XUAT SAC</code>; $8.0 \\to 8.9$: <code>GIOI</code>; $7.0 \\to 7.9$: <code>KHA</code>; $5.0 \\to 6.9$: <code>TB</code>; $< 5.0$: <code>YEU</code>. Hãy sắp xếp bảng điểm theo <strong>điểm trung bình giảm dần</strong>, nếu bằng nhau thì theo <strong>mã học sinh tăng dần</strong>."
     ],
-    inputSpec: "Một dòng gồm 4 số nguyên dương lần lượt là tử số, mẫu số của $p$ rồi đến tử số, mẫu số của $q$.",
-    outputSpec: "Ghi ra phân số tổng $p + q$ ở dạng tối giản <code>tu/mau</code>.",
+    inputSpec: "Dòng đầu ghi số học sinh $N$ ($1 \\le N \\le 50$). Mỗi học sinh gồm 2 dòng: dòng 1 ghi họ tên, dòng 2 ghi 10 số thực trong đoạn $[0..10]$ (có thể cách nhau nhiều khoảng trắng).",
+    outputSpec: "In danh sách đã sắp xếp, mỗi dòng gồm: Mã HS, Họ tên, Điểm TB (1 chữ số thập phân), Xếp loại.",
     samples: [
-      { input: "123 456 12 34", output: "1609/2584" }
+      {
+        input: "3\nLuu Thuy Nhi\n9.3  9.0  7.1  6.5  6.2  6.0  8.2  6.7  4.8  5.5\nLe Van Tam\n8.0  8.0  5.5  9.0  6.8  9.0  7.2  8.3  7.2  6.8\nNguyen Thai Binh\n9.0  6.4  6.0  7.5  6.7  5.5  5.0  6.0  6.0  6.0",
+        output: "HS02 Le Van Tam 7.7 KHA\nHS01 Luu Thuy Nhi 7.3 KHA\nHS03 Nguyen Thai Binh 6.6 TB"
+      }
     ],
-    formula: "$$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}, \\qquad \\text{Rút gọn bởi } g = \\gcd(ad + bc,\\; bd)$$",
+    formula: "$$\\text{ĐTB} = \\frac{2 d_0 + 2 d_1 + \\sum_{i=2}^{9} d_i}{12} \\xrightarrow{\\text{ROUND\\_HALF\\_UP}} 0.1$$",
     hints: [
-      "Ngay trong hàm khởi tạo <code>__init__(self, tu, mau)</code>, tính <code>g = math.gcd(tu, mau)</code> và lưu <code>self.tu = tu // g</code>, <code>self.mau = mau // g</code> để mọi đối tượng <code>PhanSo</code> luôn ở dạng tối giản!",
-      "Khi $b, d \\le 10^{18}$, tích $b \\times d$ có thể lên tới $10^{36}$ (tràn <code>long long</code> nếu code C++), nhưng BigInt của Python tính chính xác tuyệt đối không cần lo tràn số."
+      "<strong>Nhìn thẳng vào thí sinh thứ 2 (<code>Le Van Tam</code>) trong test mẫu chính thức:</strong> Tổng hệ số bằng $91.8 \\implies 91.8 / 12 = 7.65$! Nếu bạn dùng <code>float</code> và <code>round(7.65, 1)</code> hoặc <code>f'{avg:.1f}'</code>, Python sẽ làm tròn về số chẵn ra <strong><code>7.6</code> (WA ngay từ test mẫu!)</strong> thay vì <code>7.7</code>!",
+      "Giải pháp chuẩn tuyệt đối 100%: đọc từng điểm bằng <code>Decimal(x)</code> của thư viện chuẩn <code>decimal</code> và gọi <code>(tong / Decimal(12)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)</code>."
     ],
-    trap: "Nhớ dùng phép chia nguyên <code>// g</code> (tuyệt đối không dùng <code>/ g</code> vì sẽ sinh số thực dạng <code>1609.0/2584.0</code> và mất độ chính xác với số 18 chữ số!).",
-    solution: `from math import gcd
+    trap: "Một lỗi ngầm thứ hai là có dòng trống xen giữa dữ liệu input trên máy chấm — dùng <code>lines = [ln.strip() for ln in sys.stdin if ln.strip()]</code> giúp đọc an toàn tuyệt đối!",
+    solution: `from decimal import Decimal, ROUND_HALF_UP
+import sys
 
-class PhanSo:
-    def __init__(self, tu: int, mau: int):
-        g = gcd(tu, mau)
-        self.tu = tu // g
-        self.mau = mau // g
+def get_rank(avg: Decimal) -> str:
+    if avg >= Decimal("9.0"):
+        return "XUAT SAC"
+    if avg >= Decimal("8.0"):
+        return "GIOI"
+    if avg >= Decimal("7.0"):
+        return "KHA"
+    if avg >= Decimal("5.0"):
+        return "TB"
+    return "YEU"
 
-    def add(self, other: "PhanSo") -> "PhanSo":
-        return PhanSo(
-            self.tu * other.mau + other.tu * self.mau,
-            self.mau * other.mau,
-        )
+def solve():
+    lines = [ln.strip() for ln in sys.stdin if ln.strip()]
+    if not lines:
+        return
+    n = int(lines[0])
+    students = []
+    idx = 1
+    for i in range(1, n + 1):
+        name = lines[idx]
+        scores = [Decimal(x) for x in lines[idx + 1].split()]
+        idx += 2
+        weighted = sum(scores) + scores[0] + scores[1]
+        avg = (weighted / Decimal(12)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+        code = f"HS{i:02d}"
+        students.append((code, name, avg, get_rank(avg)))
+    students.sort(key=lambda s: (-s[2], s[0]))
+    for code, name, avg, rank in students:
+        print(f"{code} {name} {avg} {rank}")
 
-    def __str__(self) -> str:
-        return f"{self.tu}/{self.mau}"
-
-a, b, c, d = map(int, input().split())
-print(PhanSo(a, b).add(PhanSo(c, d)))`
+if __name__ == "__main__":
+    solve()`
   },
   {
     code: "PY04015",
@@ -919,5 +1847,153 @@ customers = [
 ]
 customers.sort(key=lambda c: -c.total)
 print("\\n".join(map(str, customers)))`
+  },
+  {
+    code: "PYKT092",
+    name: "ĐIỂM TUYỂN SINH",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Hướng đối tượng (OOP)",
+    algoTag: "Chuẩn hóa Họ tên bẩn + Điểm ưu tiên OOP",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PYKT092",
+    statement: [
+      "Theo quy định tuyển sinh, tổng điểm xét tuyển bằng điểm thi cộng với <strong>điểm ưu tiên khu vực</strong> (KV <code>1</code>: $+1.5$, KV <code>2</code>: $+1.0$, KV <code>3</code>: $+0$) và <strong>điểm ưu tiên dân tộc</strong> (Dân tộc <code>Kinh</code>: $+0$, mọi dân tộc khác: $+1.5$). Điểm chuẩn trúng tuyển là <strong>$20.5$</strong> (đạt $\\ge 20.5$ ghi <code>Do</code>, ngược lại ghi <code>Truot</code>).",
+      "Họ tên thí sinh nhập vào chưa chuẩn (viết hoa/thường lộn xộn và thừa nhiều khoảng trắng giữa các từ). Hãy chuẩn hóa họ tên và sắp xếp danh sách theo <strong>tổng điểm giảm dần</strong> (nếu bằng nhau thì theo <strong>mã thí sinh tăng dần</strong> từ <code>TS01</code>)."
+    ],
+    inputSpec: "Dòng đầu ghi số thí sinh $N$ ($N \\le 50$). Mỗi thí sinh gồm 4 dòng: Họ tên (chưa chuẩn), Điểm thi, Dân tộc, Khu vực (1, 2 hoặc 3).",
+    outputSpec: "In ra mỗi thí sinh trên 1 dòng: Mã TS, Họ tên chuẩn hóa, Tổng điểm (1 chữ số thập phân), Trạng thái (<code>Do</code> / <code>Truot</code>).",
+    samples: [
+      {
+        input: "2\nNguyen  hong ngat\n22\nKinh\n1\n  Chu thi MINh \n14\nDao\n3",
+        output: "TS01 Nguyen Hong Ngat 23.5 Do\nTS02 Chu Thi Minh 15.5 Truot"
+      }
+    ],
+    formula: "Công thức vàng chuẩn hóa mọi xâu Họ Tên bẩn trong 1 dòng Python: $$\\text{cleanName}(s) = \\text{' '.join}(w.\\text{capitalize}() \\text{ for } w \\text{ in } s.\\text{split}())$$",
+    hints: [
+      "Tuyệt đối KHÔNG dùng <code>s.title()</code> trực tiếp trên chuỗi gốc vì <code>s.title()</code> giữ nguyên các khoảng trắng thừa ở giữa (ví dụ <code>'Nguyen  hong'.title()</code> vẫn còn 2 dấu cách!). Phải tách <code>s.split()</code> trước rồi ghép lại bằng <code>' '.join(...)</code>.",
+      "Mẹo đi kèm khi gặp đề yêu cầu <strong>chuẩn hóa ngày sinh thiếu số 0</strong> (như <code>2/9/2002</code> $\\to$ <code>02/09/2002</code>): chỉ cần <code>datetime.strptime(dob.strip(), '%d/%m/%Y').strftime('%d/%m/%Y')</code>!"
+    ],
+    trap: "So sánh dân tộc nhớ <code>.strip()</code> sạch dấu xuống dòng (<code>dt != 'Kinh'</code>) và định dạng tổng điểm luôn có đúng 1 chữ số sau dấu chấm bằng <code>f'{tong:.1f}'</code> (ví dụ $22 + 1.5 \\to$ <code>23.5</code>, $22 + 1.0 \\to$ <code>23.0</code>).",
+    solution: `class ThiSinh:
+    def __init__(self, idx: int, raw_name: str, score: float, ethnic: str, region: int):
+        self.code = f"TS{idx:02d}"
+        self.name = " ".join(w.capitalize() for w in raw_name.strip().split())
+        bonus = (1.5 if region == 1 else 1.0 if region == 2 else 0.0)
+        if ethnic.strip() != "Kinh":
+            bonus += 1.5
+        self.total = score + bonus
+        self.status = "Do" if self.total >= 20.5 else "Truot"
+
+    def __str__(self) -> str:
+        return f"{self.code} {self.name} {self.total:.1f} {self.status}"
+
+n = int(input())
+candidates = [
+    ThiSinh(i, input(), float(input()), input(), int(input()))
+    for i in range(1, n + 1)
+]
+candidates.sort(key=lambda c: (-c.total, c.code))
+print("\\n".join(map(str, candidates)))`
+  },
+  {
+    code: "PY04021",
+    name: "TÍNH TOÁN THỜI GIAN",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Hướng đối tượng (OOP)",
+    algoTag: "OOP Trừ mốc giờ HH:MM & Sắp xếp",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY04021",
+    statement: [
+      "Quán game ghi nhận thời gian vào và thời gian ra (trong cùng một ngày, định dạng <code>HH:MM</code> theo hệ 24 giờ) của $N$ game thủ. Hãy tính thời gian chơi của từng người theo mẫu <code>x gio y phut</code> và sắp xếp danh sách theo <strong>thời gian chơi giảm dần</strong>."
+    ],
+    inputSpec: "Dòng đầu ghi số lượng game thủ $N$ ($1 \\le N \\le 20$). Mỗi người gồm 4 dòng lần lượt: Mã người chơi (không khoảng trắng), Tên người chơi, Giờ vào (<code>HH:MM</code>), Giờ ra (<code>HH:MM</code>).",
+    outputSpec: "In danh sách đã sắp xếp giảm dần theo thời gian chơi: <code>Ma Ten x gio y phut</code>.",
+    samples: [
+      {
+        input: "3\n01T\nNguyen Van An\n09:00\n10:30\n06T\nHoang Van Nam\n15:30\n18:00\n02I\nTran Hoa Binh\n09:05\n10:00",
+        output: "06T Hoang Van Nam 2 gio 30 phut\n01T Nguyen Van An 1 gio 30 phut\n02I Tran Hoa Binh 0 gio 55 phut"
+      }
+    ],
+    formula: "Đổi mọi mốc giờ <code>HH:MM</code> ra tổng số phút tính từ <code>00:00</code>: $$M(h, m) = 60h + m \\implies \\Delta = M(h_2, m_2) - M(h_1, m_1), \\quad \\text{giờ} = \\Delta // 60,\\;\\; \\text{phút} = \\Delta \\bmod 60$$",
+    hints: [
+      "Quy đổi về đơn vị nhỏ nhất (phút hoặc giây) giúp tránh hoàn toàn việc phải vay nhớ khi $m_2 < m_1$ (như <code>10:00 - 09:05</code> $\\to 600 - 545 = 55$ phút)!",
+      "Sắp xếp trực tiếp theo khóa <code>key=lambda g: -g.minutes</code> (Python dùng thuật toán Timsort ổn định — <em>stable sort</em> — nên nếu hai người bằng thời gian chơi sẽ tự động giữ nguyên thứ tự nhập)."
+    ],
+    trap: "Khi in số giờ và số phút ở output (<code>2 gio 30 phut</code>, <code>0 gio 55 phut</code>) là số nguyên bình thường, KHÔNG đệm số <code>0</code> thành <code>02 gio 05 phut</code>!",
+    solution: `def to_minutes(hhmm: str) -> int:
+    h, m = map(int, hhmm.strip().split(":"))
+    return h * 60 + m
+
+class Gamer:
+    def __init__(self, code: str, name: str, start: str, end: str):
+        self.code = code.strip()
+        self.name = name.strip()
+        self.minutes = to_minutes(end) - to_minutes(start)
+
+    def __str__(self) -> str:
+        h, m = divmod(self.minutes, 60)
+        return f"{self.code} {self.name} {h} gio {m} phut"
+
+n = int(input())
+gamers = [
+    Gamer(input(), input(), input(), input())
+    for _ in range(n)
+]
+gamers.sort(key=lambda g: -g.minutes)
+print("\\n".join(map(str, gamers)))`
+  },
+  {
+    code: "PY04016",
+    name: "LẬP HÓA ĐƠN - 2",
+    level: "med",
+    levelText: "Trung bình",
+    category: "Hướng đối tượng (OOP)",
+    algoTag: "datetime.strptime trừ ngày xuyên tháng/năm nhuận",
+    limits: "2s · 64.0 MB",
+    url: "https://code.ptit.edu.vn/submit/PY04016",
+    statement: [
+      "Khách sạn XYZ có đơn giá theo tầng (chữ số đầu tiên của số phòng): Tầng <code>1</code>: <strong>25</strong>$/ngày; Tầng <code>2</code>: <strong>34</strong>$/ngày; Tầng <code>3</code>: <strong>50</strong>$/ngày; Tầng <code>4</code>: <strong>80</strong>$/ngày.",
+      "Biết số ngày ở được tính cả ngày nhận phòng và ngày trả phòng (ví dụ nhận <code>05/06/2010</code> và trả <code>05/06/2010</code> được tính là <strong>1 ngày</strong>). Tổng tiền bằng <code>đơn_giá × số_ngày + tiền_dịch_vụ_phát_sinh</code>. Hãy lập danh sách hóa đơn sắp xếp theo <strong>tổng tiền giảm dần</strong>."
+    ],
+    inputSpec: "Dòng đầu ghi số khách hàng $N$ ($N \\le 20$). Mỗi khách hàng gồm 5 dòng: Tên khách hàng, Số phòng, Ngày nhận phòng (<code>dd/mm/yyyy</code>), Ngày trả phòng (<code>dd/mm/yyyy</code>), Tiền dịch vụ phát sinh.",
+    outputSpec: "In danh sách giảm dần theo thành tiền, mỗi dòng gồm: Mã KH (tự động từ <code>KH01</code>), Tên KH, Số phòng, Số ngày ở, Thành tiền.",
+    samples: [
+      {
+        input: "3\nHuynh Van Thanh\n103\n05/06/2010\n05/06/2010\n15\nLe Duc Cong\n106\n08/03/2010\n01/05/2010\n220\nTran Thi Bich Tuyen\n207\n10/04/2010\n21/04/2010\n96",
+        output: "KH02 Le Duc Cong 106 55 1595\nKH03 Tran Thi Bich Tuyen 207 12 504\nKH01 Huynh Van Thanh 103 1 40"
+      }
+    ],
+    formula: "Dùng đối tượng <code>datetime.strptime(s, '%d/%m/%Y')</code>: $$\\text{days} = (d_{\\text{trả}} - d_{\\text{nhận}}).\\text{days} + 1, \\qquad \\text{total} = \\text{PRICE}[\\text{room}[0]] \\times \\text{days} + \\text{service}$$",
+    hints: [
+      "<code>datetime.strptime</code> tự động xử lý chính xác tuyệt đối số ngày của các tháng 28, 29 (năm nhuận), 30, 31 ngày và cả trường hợp ngày nhận/trả vắt qua hai năm khác nhau (như <code>28/12/2019</code> đến <code>03/01/2020</code>) — đồng thời đọc được cả ngày viết thiếu số 0 kiểu <code>5/6/2010</code>!",
+      "Tra cứu đơn giá tầng cực gọn bằng từ điển <code>PRICE = {'1': 25, '2': 34, '3': 50, '4': 80}</code> dựa trên ký tự đầu <code>room[0]</code>."
+    ],
+    trap: "Rất nhiều bạn quên <code>+ 1</code> khi tính <code>(d2 - d1).days + 1</code> khiến khách nhận và trả trong cùng ngày bị tính thành <code>0</code> ngày (WA ngay khách <code>KH01</code>)!",
+    solution: `from datetime import datetime
+
+PRICE = {"1": 25, "2": 34, "3": 50, "4": 80}
+
+class Invoice:
+    def __init__(self, idx: int, name: str, room: str, check_in: str, check_out: str, extra: int):
+        self.code = f"KH{idx:02d}"
+        self.name = name.strip()
+        self.room = room.strip()
+        d1 = datetime.strptime(check_in.strip(), "%d/%m/%Y")
+        d2 = datetime.strptime(check_out.strip(), "%d/%m/%Y")
+        self.days = (d2 - d1).days + 1
+        self.total = PRICE[self.room[0]] * self.days + extra
+
+    def __str__(self) -> str:
+        return f"{self.code} {self.name} {self.room} {self.days} {self.total}"
+
+n = int(input())
+invoices = [
+    Invoice(i, input(), input(), input(), input(), int(input().strip()))
+    for i in range(1, n + 1)
+]
+invoices.sort(key=lambda inv: -inv.total)
+print("\\n".join(map(str, invoices)))`
   }
 ];

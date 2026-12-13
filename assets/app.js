@@ -291,7 +291,7 @@
         <button type="button" class="toc-collapse-btn" data-toggle-group="part3" aria-expanded="${!collapsedState.part3}">
           <span class="toc-collapse-left">
             <span>🏆</span>
-            <span>III. 20 Bài Đặc Trưng</span>
+            <span>III. ${problems.length} Bài Đặc Trưng</span>
           </span>
           <span class="toc-collapse-right">
             <span class="toc-count-pill">${probDoneCnt}/${problems.length}</span>
@@ -300,7 +300,7 @@
         </button>
         <div class="toc-group-items">
           <a href="#problems" class="toc-link ${route === "problems" ? "active" : ""}">
-            <span>📋 Danh mục & Bộ lọc 20 bài</span>
+            <span>📋 Danh mục & Bộ lọc ${problems.length} bài</span>
           </a>
           ${probLinks}
         </div>
@@ -310,18 +310,20 @@
 
   // --- Views ---
   function renderOverview() {
+    const easyCnt = problems.filter((p) => p.level === "easy").length;
+    const restCnt = problems.length - easyCnt;
     return `
       <section class="hero-banner">
         <span class="hero-eyebrow">📘 E-BOOK TƯƠNG TÁC · PYTHON 3 & CODEPTIT</span>
         <h1>Cẩm Nang Python Từ Con Số 0 Đến Thực Chiến AC Thuật Toán</h1>
         <p>
           Hệ thống hóa toàn bộ kiến thức cốt lõi của Python 3, giải phẫu chi tiết cách viết khung code tránh
-          <strong>WA · TLE · MLE · RTE</strong> trên máy chấm DLab, cùng <strong>20 bài tập đặc trưng có công thức & link nộp thử trực tiếp trên CodePTIT</strong>.
+          <strong>WA · TLE · MLE · RTE</strong> trên máy chấm DLab, cùng <strong>${problems.length} bài tập đặc trưng (đủ mọi kiểu Input dị, bẫy Testcase ngầm, File I/O & thuật toán kinh điển) kèm link nộp thử trực tiếp trên CodePTIT</strong>.
         </p>
         <div class="hero-actions">
           <a href="#chapter-1" class="btn-primary">📖 Phần I: Học từ Chương 1</a>
           <a href="#guide-1" class="btn-secondary">🛡️ Phần II: Tránh WA / TLE / MLE</a>
-          <a href="#problems" class="btn-secondary">🏆 Phần III: 20 Bài Đặc Trưng</a>
+          <a href="#problems" class="btn-secondary">🏆 Phần III: ${problems.length} Bài Đặc Trưng</a>
         </div>
       </section>
 
@@ -338,8 +340,8 @@
         </div>
         <div class="feature-card" data-goto="problems">
           <div class="feature-icon">🎯</div>
-          <h3>Phần III: 20 Bài Tập Đặc Trưng</h3>
-          <p>Mỗi bài một trang độc lập kèm đề bài + testcase gốc CodePTIT, công thức toán học, gợi ý mở từng bước và link nộp thử trực tiếp.</p>
+          <h3>Phần III: ${problems.length} Bài Tập Đặc Trưng</h3>
+          <p>Phủ kín các kiểu Input dị (EOF, rớt dòng, File <code>DATA.in</code>, 1 dòng 10⁵ số 64MB), bẫy làm tròn <code>Decimal</code>, Ma trận, BFS, Monotonic Stack và OOP Ngày giờ.</p>
         </div>
       </div>
 
@@ -347,9 +349,9 @@
         <h2>🗺️ Lộ trình học 4 bước dành cho người chưa có nền tảng Python</h2>
         <ol>
           <li><strong>Bước 1 — Nắm khung ngôn ngữ (Phần I: Chương 1 → Chương 4)</strong>: Bấm nút <em>"▶ Chạy thử"</em> ngay dưới mỗi ví dụ để tự sửa số liệu và quan sát kết quả mà chưa cần cài bất kỳ phần mềm nào.</li>
-          <li><strong>Bước 2 — Luyện 7 bài mức Cơ bản (Phần III: <code>PY01001</code> → <code>PY01031</code>)</strong>: Mở từng trang bài tập, tự đọc đề và gợi ý, chạy kiểm tra với Testcase mẫu rồi bấm nút <em>"Nộp thử trên CodePTIT"</em>.</li>
-          <li><strong>Bước 3 — Trang bị tư duy tối ưu & tránh lỗi ngầm (Chương 5 → Chương 8 & Phần II)</strong>: Đọc lần lượt 6 chuyên đề ở Phần II để nắm vững <code>iter(sys.stdin.read().split())</code>, đọc khối <code>20 KB</code> chống tràn <code>64.0 MB</code>, và <code>math.isqrt</code>.</li>
-          <li><strong>Bước 4 — Chinh phục 13 bài Cơ bản-Khá & Trung bình</strong>: Nắm trọn các thuật toán kinh điển: Đệ quy Tháp Hà Nội, Ngăn xếp <code>ICPC0101</code>, Hai con trỏ <code>ICPC0108</code>, Sàng SPF <code>PY01074</code>, Định lý Legendre <code>PY02049</code>, Bitmask <code>PYKT087</code>, Số 9 ước <code>PYKT088</code> và OOP.</li>
+          <li><strong>Bước 2 — Luyện ${easyCnt} bài mức Cơ bản (Phần III: <code>PY01001</code> → <code>PY02066</code>)</strong>: Làm quen từ phép chia dư, đổi cơ số, tách số Regex <code>ICPC0104</code> đến tập hợp xâu <code>PY01044</code> và input rớt dòng <code>PY02066</code>.</li>
+          <li><strong>Bước 3 — Trang bị tư duy tối ưu & tránh lỗi ngầm (Chương 5 → Chương 8 & Phần II)</strong>: Đọc lần lượt 6 chuyên đề ở Phần II để nắm vững <code>iter(sys.stdin.read().split())</code>, đọc khối chống tràn <code>64.0 MB</code>, <code>Decimal</code> và <code>math.isqrt</code>.</li>
+          <li><strong>Bước 4 — Chinh phục ${restCnt} bài Cơ bản-Khá & Trung bình</strong>: Nắm trọn toàn bộ đặc sản CodePTIT: Tổ hợp/Hoán vị, BFS <code>deque</code> (<code>PY01067</code>), Monotonic Stack (<code>PY02050</code>), Cặp ngoặc (<code>PY03014</code>), Phần tử chốt (<code>PYKT12019</code>), Văn bản EOF (<code>PY03007</code>), File <code>DATA.in</code> (<code>PYKT098</code>), Chống nổ 64MB (<code>ICPC0109</code>), Ma trận và trọn bộ OOP (<code>Decimal</code>, chuẩn hóa tên, <code>datetime</code>).</li>
         </ol>
       </section>
     `;
@@ -554,7 +556,7 @@
         ${
           next
             ? `<a href="#${next.id}" class="nav-card next"><small>Chuyên đề tiếp theo →</small><strong>${escapeHtml(next.shortTitle)}</strong></a>`
-            : `<a href="#problems" class="nav-card next"><small>Sang Phần III →</small><strong>Danh mục 20 Bài Đặc Trưng</strong></a>`
+            : `<a href="#problems" class="nav-card next"><small>Sang Phần III →</small><strong>Danh mục ${problems.length} Bài Đặc Trưng</strong></a>`
         }
       </div>
     `;
@@ -628,9 +630,9 @@
         <div class="page-header-top">
           <span class="chapter-pill">🏆 Phần III · Danh Mục & Bộ Lọc Bài Tập</span>
         </div>
-        <h1>20 Bài Tập Thuật Toán & Công Thức Đặc Trưng Trên CodePTIT</h1>
+        <h1>${problems.length} Bài Tập Thuật Toán, Công Thức & Input Dị Đặc Trưng Trên CodePTIT</h1>
         <p class="page-lead">
-          Chọn một bài bên dưới (hoặc chọn trực tiếp trong mục <strong>III. 20 Bài Đặc Trưng</strong> ở thanh bên trái) để mở trang chi tiết riêng của bài đó gồm đề bài, testcase gốc, công thức, gợi ý từng bước và link nộp thử.
+          Chọn một bài bên dưới (hoặc chọn trực tiếp trong mục <strong>III. ${problems.length} Bài Đặc Trưng</strong> ở thanh bên trái) để mở trang chi tiết riêng gồm đề bài, testcase gốc, công thức, bẫy dễ sai và link nộp thử trực tiếp.
         </p>
       </header>
 
@@ -697,7 +699,7 @@
       <header class="page-header">
         <div class="page-header-top">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <a href="#problems" class="chapter-pill" style="text-decoration:none;">← Danh mục 20 bài</a>
+            <a href="#problems" class="chapter-pill" style="text-decoration:none;">← Danh mục ${problems.length} bài</a>
             <span class="chapter-pill">🏆 Bài ${idx + 1} / ${problems.length}</span>
           </div>
           <div class="problem-cta-group">
@@ -774,12 +776,12 @@
         ${
           prev
             ? `<a href="#prob-${prev.code}" class="nav-card"><small>← Bài trước (#${idx})</small><strong>${escapeHtml(prev.code)} — ${escapeHtml(prev.name)}</strong></a>`
-            : `<a href="#problems" class="nav-card"><small>← Quay lại</small><strong>Danh mục & Bộ lọc 20 bài</strong></a>`
+            : `<a href="#problems" class="nav-card"><small>← Quay lại</small><strong>Danh mục & Bộ lọc ${problems.length} bài</strong></a>`
         }
         ${
           next
             ? `<a href="#prob-${next.code}" class="nav-card next"><small>Bài tiếp theo (#${idx + 2}) →</small><strong>${escapeHtml(next.code)} — ${escapeHtml(next.name)}</strong></a>`
-            : `<a href="#problems" class="nav-card next"><small>Hoàn thành trọn bộ 20 bài →</small><strong>Quay về Danh mục 20 bài</strong></a>`
+            : `<a href="#problems" class="nav-card next"><small>Hoàn thành trọn bộ ${problems.length} bài →</small><strong>Quay về Danh mục ${problems.length} bài</strong></a>`
         }
       </div>
     `;
@@ -949,12 +951,22 @@ for _ in range(t):
 
       const t0 = performance.now();
       const rawJson = await py.runPythonAsync(`
-import io, json, sys, traceback
+import io, json, os, re, sys, traceback
 
 _stdin_bytes = __USER_STDIN__.encode("utf-8")
 _buf_in = io.BytesIO(_stdin_bytes)
 _txt_in = io.TextIOWrapper(_buf_in, encoding="utf-8")
 _out_io = io.StringIO()
+
+# Auto-mount virtual .in files (e.g. DATA.in, VANBAN.in, CONTACT.in) from the Input box
+_tmp_in_files = []
+for _fn in set(re.findall(r"[A-Za-z0-9_]+\\.in", __USER_CODE__)):
+    try:
+        with open(_fn, "wb") as _vf:
+            _vf.write(_stdin_bytes)
+        _tmp_in_files.append(_fn)
+    except Exception:
+        pass
 
 _old_in, _old_out, _old_err = sys.stdin, sys.stdout, sys.stderr
 sys.stdin = _txt_in
@@ -971,6 +983,11 @@ except Exception:
     traceback.print_exc()
 finally:
     sys.stdin, sys.stdout, sys.stderr = _old_in, _old_out, _old_err
+    for _fn in _tmp_in_files:
+        try:
+            os.remove(_fn)
+        except OSError:
+            pass
 
 json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       `);
