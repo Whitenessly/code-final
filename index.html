@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Thực Chiến & Cẩm Nang AC CodePTIT — E-Book Ôn Tập Toàn Diện</title>
+  <meta name="description" content="E-Book hướng dẫn kiến thức Python từ cơ bản đến thực chiến, kỹ thuật cấu trúc code tránh WA/TLE/MLE/RTE và 20 bài tập thuật toán đặc trưng có link nộp trực tiếp trên CodePTIT." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebarToggle" class="icon-btn mobile-only" aria-label="Mở mục lục" title="Mở mục lục">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#overview" class="brand">
+        <span class="brand-badge">PY</span>
+        <div class="brand-text">
+          <span class="brand-title">Python Thực Chiến · CodePTIT</span>
+          <span class="brand-sub">E-Book Cơ Bản → AC Thuật Toán</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <div class="top-tabs" role="tablist">
+        <button class="top-tab active" data-nav="overview">Tổng quan</button>
+        <button class="top-tab" data-nav="chapter-1">I. Sách Python Cơ Bản</button>
+        <button class="top-tab" data-nav="ac-guide">II. Tránh WA / TLE / MLE</button>
+        <button class="top-tab" data-nav="problems">III. 20 Bài Đặc Trưng</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="openSearchBtn" class="search-trigger" title="Tìm kiếm nhanh (Ctrl + K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Tìm kiếm kiến thức, mã bài...</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <button id="openRunnerBtn" class="runner-btn" title="Mở khung chạy thử Python ngay trên trình duyệt">
+        <span>▶</span>
+        <span class="hide-sm">Chạy thử Python</span>
+      </button>
+
+      <button id="themeToggle" class="icon-btn" aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện Sáng/Tối">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div class="layout">
+    <!-- Sidebar Table of Contents -->
+    <aside id="sidebar" class="sidebar">
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Tiến độ ôn tập</span>
+          <strong id="progressLabel">0 / 28 mục</strong>
+        </div>
+        <div class="progress-bar-track">
+          <div id="progressBarFill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-stats">
+          <span id="chapStat">0/8 chương</span>
+          <span>·</span>
+          <span id="probStat">0/20 bài AC</span>
+        </div>
+      </div>
+
+      <nav id="tocNav" class="toc-nav" aria-label="Mục lục E-Book">
+        <!-- Populated dynamically by app.js -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="https://code.ptit.edu.vn/courses" target="_blank" rel="noopener noreferrer" class="ext-portal-link">
+          <span>🔗 Cổng chấm bài CodePTIT (DLab)</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main Reading & Interactive Area -->
+    <main id="mainContent" class="main-content">
+      <article id="viewContainer" class="view-container">
+        <!-- Rendered by app.js -->
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal (Ctrl + K) -->
+  <div id="searchModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Tìm kiếm">
+    <div class="search-dialog">
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="globalSearchInput" type="text" placeholder="Nhập từ khóa: sys.stdin, isqrt, TLE, round, PY01074, Legendre, OOP..." autocomplete="off" />
+        <button id="closeSearchBtn" class="kbd-btn">ESC</button>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- In-Browser Python Sandbox Drawer (Pyodide WebAssembly) -->
+  <aside id="runnerDrawer" class="runner-drawer hidden" aria-label="Khung chạy thử Python">
+    <div class="runner-header">
+      <div class="runner-title">
+        <span class="status-dot" id="pyStatusDot"></span>
+        <strong>Python 3 Sandbox</strong>
+        <span id="pyStatusText" class="runner-sub">Chạy trực tiếp trên trình duyệt (WebAssembly)</span>
+      </div>
+      <div class="runner-actions">
+        <button id="runCodeBtn" class="btn-primary btn-sm">▶ Chạy Code (Ctrl+Enter)</button>
+        <button id="closeRunnerBtn" class="icon-btn" title="Đóng">✕</button>
+      </div>
+    </div>
+
+    <div class="runner-body">
+      <div class="runner-field">
+        <div class="field-label-row">
+          <label for="runnerCode">Mã nguồn Python 3 (main.py)</label>
+          <button id="resetRunnerBtn" class="text-btn">Ví dụ mặc định</button>
+        </div>
+        <textarea id="runnerCode" spellcheck="false"></textarea>
+      </div>
+
+      <div class="runner-split">
+        <div class="runner-field">
+          <div class="field-label-row">
+            <label for="runnerStdin">Dữ liệu vào (stdin / Testcase Input)</label>
+          </div>
+          <textarea id="runnerStdin" spellcheck="false" placeholder="Nhập dữ liệu đầu vào giống ô Input trên CodePTIT..."></textarea>
+        </div>
+
+        <div class="runner-field">
+          <div class="field-label-row">
+            <label>Kết quả đầu ra (stdout)</label>
+            <span id="runnerTimeBadge" class="time-badge"></span>
+          </div>
+          <pre id="runnerStdout" class="runner-output">Nhấn "▶ Chạy Code" để biên dịch và kiểm tra kết quả ngay lập tức.</pre>
+          <div id="runnerExpectedBox" class="expected-box hidden">
+            <div class="expected-header">
+              <span>Output mẫu mong đợi:</span>
+              <span id="runnerMatchBadge" class="match-badge"></span>
+            </div>
+            <pre id="runnerExpectedPre"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden">Đã sao chép!</div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script defer src="assets/data-chapters.js"></script>
+  <script defer src="assets/data-pitfalls.js"></script>
+  <script defer src="assets/data-problems.js"></script>
+  <script defer src="assets/app.js"></script>
+</body>
+</html>
