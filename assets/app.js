@@ -3,9 +3,10 @@
 
   const STORAGE_KEY_DONE = "ptit_py_ebook_done_v1";
   const STORAGE_KEY_THEME = "ptit_py_ebook_theme_v1";
+  const STORAGE_KEY_COLLAPSE = "ptit_py_ebook_collapse_v1";
 
   const chapters = window.EBOOK_CHAPTERS || [];
-  const pitfalls = window.EBOOK_PITFALLS || {};
+  const guides = window.EBOOK_GUIDES || [];
   const problems = window.EBOOK_PROBLEMS || [];
 
   let doneSet = new Set();
@@ -14,6 +15,16 @@
     if (Array.isArray(saved)) doneSet = new Set(saved);
   } catch (_) {}
 
+  // Collapsible state for Phần I, II, III
+  let collapsedState = { part1: false, part2: true, part3: true };
+  try {
+    const savedCol = JSON.parse(localStorage.getItem(STORAGE_KEY_COLLAPSE) || "null");
+    if (savedCol && typeof savedCol === "object") {
+      collapsedState = { ...collapsedState, ...savedCol };
+    }
+  } catch (_) {}
+
+  let lastRouteGroup = null;
   let filterLevel = "all";
   let filterCat = "all";
   let filterQuery = "";
@@ -28,6 +39,12 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function saveCollapseState() {
+    try {
+      localStorage.setItem(STORAGE_KEY_COLLAPSE, JSON.stringify(collapsedState));
+    } catch (_) {}
   }
 
   function saveDone() {
@@ -68,7 +85,6 @@
     }
   }
 
-  // Registry for runnable / copyable snippets to avoid escaping issues in inline onclick
   const snippetRegistry = [];
   function registerSnippet(code, stdin, expected) {
     const idx = snippetRegistry.length;
@@ -92,33 +108,53 @@
     `;
   }
 
-  // --- Progress & Sidebar ---
+  // --- Route Normalization ---
+  function getCurrentRoute() {
+    const raw = (window.location.hash || "#overview").slice(1);
+    if (!raw) return "overview";
+    // Legacy aliases redirect cleanly to dedicated standalone pages
+    if (raw === "ac-guide") return "guide-1";
+    if (raw === "templates") return "guide-6";
+    return raw;
+  }
+
+  function getGroupForRoute(route) {
+    if (route.startsWith("chapter-")) return "part1";
+    if (route.startsWith("guide-")) return "part2";
+    if (route === "problems" || route.startsWith("prob-")) return "part3";
+    return null;
+  }
+
+  // --- Progress & Collapsible Sidebar ---
   function updateProgressUI() {
     const chapDone = chapters.filter((c) => doneSet.has(c.id)).length;
+    const guideDone = guides.filter((g) => doneSet.has(g.id)).length;
     const probDone = problems.filter((p) => doneSet.has(p.code)).length;
-    const totalItems = chapters.length + problems.length;
-    const totalDone = chapDone + probDone;
+    const totalItems = chapters.length + guides.length + problems.length;
+    const totalDone = chapDone + guideDone + probDone;
     const pct = totalItems ? Math.round((totalDone / totalItems) * 100) : 0;
 
     const lbl = document.getElementById("progressLabel");
     const fill = document.getElementById("progressBarFill");
     const cs = document.getElementById("chapStat");
+    const gs = document.getElementById("guideStat");
     const ps = document.getElementById("probStat");
     if (lbl) lbl.textContent = `${totalDone} / ${totalItems} (${pct}%)`;
     if (fill) fill.style.width = `${pct}%`;
     if (cs) cs.textContent = `${chapDone}/${chapters.length} chương`;
-    if (ps) ps.textContent = `${probDone}/${problems.length} bài AC`;
-  }
-
-  function getCurrentRoute() {
-    const raw = (window.location.hash || "#overview").slice(1);
-    return raw || "overview";
+    if (gs) gs.textContent = `${guideDone}/${guides.length} chuyên đề`;
+    if (ps) ps.textContent = `${probDone}/${problems.length} bài`;
   }
 
   function renderSidebar() {
     const nav = document.getElementById("tocNav");
     if (!nav) return;
     const route = getCurrentRoute();
+    const activeGroup = getGroupForRoute(route);
+
+    const chapDoneCnt = chapters.filter((c) => doneSet.has(c.id)).length;
+    const guideDoneCnt = guides.filter((g) => doneSet.has(g.id)).length;
+    const probDoneCnt = problems.filter((p) => doneSet.has(p.code)).length;
 
     const chapLinks = chapters
       .map((c) => {
@@ -128,47 +164,81 @@
       })
       .join("");
 
+    const guideLinks = guides
+      .map((g) => {
+        const active = route === g.id ? "active" : "";
+        const check = doneSet.has(g.id) ? '<span class="toc-check">✔</span>' : "";
+        return `<a href="#${g.id}" class="toc-link ${active}"><span>${escapeHtml(g.shortTitle)}</span>${check}</a>`;
+      })
+      .join("");
+
+    const probLinks = problems
+      .map((p, idx) => {
+        const active = route === `prob-${p.code}` ? "active" : "";
+        const dot = p.level === "easy" ? "🟢" : p.level === "easy-med" ? "🟡" : "🟣";
+        const check = doneSet.has(p.code) ? '<span class="toc-check">✔</span>' : "";
+        const numStr = String(idx + 1).padStart(2, "0");
+        return `<a href="#prob-${p.code}" class="toc-link ${active}" title="${escapeHtml(p.code + " — " + p.name)}"><span>${dot} ${numStr}. ${escapeHtml(p.code)} · ${escapeHtml(p.name)}</span>${check}</a>`;
+      })
+      .join("");
+
     nav.innerHTML = `
-      <div class="toc-group">
-        <div class="toc-group-title">Bắt đầu</div>
-        <a href="#overview" class="toc-link ${route === "overview" ? "active" : ""}">
-          <span>🏠 Lộ trình & Tổng quan</span>
-        </a>
+      <a href="#overview" class="toc-overview-btn ${route === "overview" ? "active" : ""}">
+        <span>🏠</span>
+        <span>Tổng quan & Lộ trình</span>
+      </a>
+
+      <div class="toc-group ${collapsedState.part1 ? "collapsed" : ""} ${activeGroup === "part1" ? "has-active" : ""}" data-group="part1">
+        <button type="button" class="toc-collapse-btn" data-toggle-group="part1" aria-expanded="${!collapsedState.part1}">
+          <span class="toc-collapse-left">
+            <span>📘</span>
+            <span>I. Sách Python Cơ Bản</span>
+          </span>
+          <span class="toc-collapse-right">
+            <span class="toc-count-pill">${chapDoneCnt}/${chapters.length}</span>
+            <span class="toc-chevron">▾</span>
+          </span>
+        </button>
+        <div class="toc-group-items">
+          ${chapLinks}
+        </div>
       </div>
 
-      <div class="toc-group">
-        <div class="toc-group-title">Phần I · E-Book Python Cơ Bản</div>
-        ${chapLinks}
+      <div class="toc-group ${collapsedState.part2 ? "collapsed" : ""} ${activeGroup === "part2" ? "has-active" : ""}" data-group="part2">
+        <button type="button" class="toc-collapse-btn" data-toggle-group="part2" aria-expanded="${!collapsedState.part2}">
+          <span class="toc-collapse-left">
+            <span>🛡️</span>
+            <span>II. Tránh WA / TLE / MLE</span>
+          </span>
+          <span class="toc-collapse-right">
+            <span class="toc-count-pill">${guideDoneCnt}/${guides.length}</span>
+            <span class="toc-chevron">▾</span>
+          </span>
+        </button>
+        <div class="toc-group-items">
+          ${guideLinks}
+        </div>
       </div>
 
-      <div class="toc-group">
-        <div class="toc-group-title">Phần II · Kỹ Thuật Thực Chiến</div>
-        <a href="#ac-guide" class="toc-link ${route === "ac-guide" ? "active" : ""}">
-          <span>🛡️ Tránh WA · TLE · MLE · RTE</span>
-        </a>
-        <a href="#templates" class="toc-link ${route === "templates" ? "active" : ""}">
-          <span>⚡ 3 Khung Code Mẫu Chuẩn</span>
-        </a>
-      </div>
-
-      <div class="toc-group">
-        <div class="toc-group-title">Phần III · Luyện Tập CodePTIT</div>
-        <a href="#problems" class="toc-link ${route.startsWith("problems") || route.startsWith("prob-") ? "active" : ""}">
-          <span>🏆 20 Bài Thuật Toán Đặc Trưng</span>
-        </a>
+      <div class="toc-group ${collapsedState.part3 ? "collapsed" : ""} ${activeGroup === "part3" ? "has-active" : ""}" data-group="part3">
+        <button type="button" class="toc-collapse-btn" data-toggle-group="part3" aria-expanded="${!collapsedState.part3}">
+          <span class="toc-collapse-left">
+            <span>🏆</span>
+            <span>III. 20 Bài Đặc Trưng</span>
+          </span>
+          <span class="toc-collapse-right">
+            <span class="toc-count-pill">${probDoneCnt}/${problems.length}</span>
+            <span class="toc-chevron">▾</span>
+          </span>
+        </button>
+        <div class="toc-group-items">
+          <a href="#problems" class="toc-link ${route === "problems" ? "active" : ""}">
+            <span>📋 Danh mục & Bộ lọc 20 bài</span>
+          </a>
+          ${probLinks}
+        </div>
       </div>
     `;
-
-    // Sync top tabs
-    document.querySelectorAll(".top-tab").forEach((btn) => {
-      const target = btn.getAttribute("data-nav");
-      let isAct = false;
-      if (target === "overview" && route === "overview") isAct = true;
-      else if (target === "chapter-1" && route.startsWith("chapter-")) isAct = true;
-      else if (target === "ac-guide" && (route === "ac-guide" || route === "templates")) isAct = true;
-      else if (target === "problems" && (route === "problems" || route.startsWith("prob-"))) isAct = true;
-      btn.classList.toggle("active", isAct);
-    });
   }
 
   // --- Views ---
@@ -182,9 +252,9 @@
           <strong>WA · TLE · MLE · RTE</strong> trên máy chấm DLab, cùng <strong>20 bài tập đặc trưng có công thức & link nộp thử trực tiếp trên CodePTIT</strong>.
         </p>
         <div class="hero-actions">
-          <a href="#chapter-1" class="btn-primary">📖 Đọc từ Chương 1 (Cho người mới)</a>
-          <a href="#ac-guide" class="btn-secondary">🛡️ Xem Bí kíp tránh TLE / MLE / WA</a>
-          <a href="#problems" class="btn-secondary">🏆 Luyện 20 Bài Tập CodePTIT</a>
+          <a href="#chapter-1" class="btn-primary">📖 Phần I: Học từ Chương 1</a>
+          <a href="#guide-1" class="btn-secondary">🛡️ Phần II: Tránh WA / TLE / MLE</a>
+          <a href="#problems" class="btn-secondary">🏆 Phần III: 20 Bài Đặc Trưng</a>
         </div>
       </section>
 
@@ -192,26 +262,26 @@
         <div class="feature-card" data-goto="chapter-1">
           <div class="feature-icon">🐍</div>
           <h3>Phần I: 8 Chương Python Cốt Lõi</h3>
-          <p>Từ cú pháp nhập/xuất, số lớn BigInt, xâu ký tự, List/Set/Dict, sắp xếp Tuple Key đến Sàng nguyên tố, thư viện chuẩn C và OOP.</p>
+          <p>Mỗi chương một trang riêng: từ nhập/xuất, số lớn BigInt, xâu, List/Set/Dict, sắp xếp Tuple Key đến Sàng nguyên tố và OOP.</p>
         </div>
-        <div class="feature-card" data-goto="ac-guide">
+        <div class="feature-card" data-goto="guide-1">
           <div class="feature-icon">⚡</div>
-          <h3>Phần II: Giải Phẫu AC vs TLE/MLE/WA</h3>
-          <p>5 cấp độ đọc I/O chống TLE & tràn RAM 64MB, bẫy làm tròn <code>round()</code>, sai số <code>float</code>, ký tự ẩn <code>\\u00a0</code> và 3 khung code chuẩn.</p>
+          <h3>Phần II: 6 Chuyên Đề AC vs Lỗi</h3>
+          <p>Tách riêng từng chuyên đề: Máy chấm & I/O, Chống TLE, Chống MLE 64MB, Bẫy <code>round()</code>/<code>float</code>, Chống RTE và 3 Khung code chuẩn.</p>
         </div>
         <div class="feature-card" data-goto="problems">
           <div class="feature-icon">🎯</div>
           <h3>Phần III: 20 Bài Tập Đặc Trưng</h3>
-          <p>Chọn lọc từ Cơ bản → Trung bình, đầy đủ đề bài + testcase gốc CodePTIT, công thức toán học, gợi ý từng bước và link nộp thử ngay.</p>
+          <p>Mỗi bài một trang độc lập kèm đề bài + testcase gốc CodePTIT, công thức toán học, gợi ý mở từng bước và link nộp thử trực tiếp.</p>
         </div>
       </div>
 
       <section class="section-block">
         <h2>🗺️ Lộ trình học 4 bước dành cho người chưa có nền tảng Python</h2>
         <ol>
-          <li><strong>Bước 1 — Nắm khung ngôn ngữ (Chương 1 → Chương 4)</strong>: Bấm nút <em>"▶ Chạy thử"</em> ngay dưới mỗi ví dụ để tự sửa số liệu và quan sát kết quả mà chưa cần cài bất kỳ phần mềm nào.</li>
-          <li><strong>Bước 2 — Luyện 7 bài mức Cơ bản (<code>PY01001</code> → <code>PY01031</code>)</strong>: Tự đọc đề và gợi ý ở Phần III, chạy kiểm tra với Testcase mẫu rồi bấm nút <em>"Nộp thử trên CodePTIT"</em>.</li>
-          <li><strong>Bước 3 — Trang bị tư duy tối ưu & tránh lỗi ngầm (Chương 5 → Chương 8 & Phần II)</strong>: Hiểu vì sao <code>sys.stdin.read().split()</code> chống lỗi rớt dòng, khi nào phải chuyển sang đọc khối <code>20 KB</code> để không vượt <code>64.0 MB</code>, và vì sao phải dùng <code>math.isqrt</code> thay cho <code>math.sqrt</code>.</li>
+          <li><strong>Bước 1 — Nắm khung ngôn ngữ (Phần I: Chương 1 → Chương 4)</strong>: Bấm nút <em>"▶ Chạy thử"</em> ngay dưới mỗi ví dụ để tự sửa số liệu và quan sát kết quả mà chưa cần cài bất kỳ phần mềm nào.</li>
+          <li><strong>Bước 2 — Luyện 7 bài mức Cơ bản (Phần III: <code>PY01001</code> → <code>PY01031</code>)</strong>: Mở từng trang bài tập, tự đọc đề và gợi ý, chạy kiểm tra với Testcase mẫu rồi bấm nút <em>"Nộp thử trên CodePTIT"</em>.</li>
+          <li><strong>Bước 3 — Trang bị tư duy tối ưu & tránh lỗi ngầm (Chương 5 → Chương 8 & Phần II)</strong>: Đọc lần lượt 6 chuyên đề ở Phần II để nắm vững <code>iter(sys.stdin.read().split())</code>, đọc khối <code>20 KB</code> chống tràn <code>64.0 MB</code>, và <code>math.isqrt</code>.</li>
           <li><strong>Bước 4 — Chinh phục 13 bài Cơ bản-Khá & Trung bình</strong>: Nắm trọn các thuật toán kinh điển: Đệ quy Tháp Hà Nội, Ngăn xếp <code>ICPC0101</code>, Hai con trỏ <code>ICPC0108</code>, Sàng SPF <code>PY01074</code>, Định lý Legendre <code>PY02049</code>, Bitmask <code>PYKT087</code>, Số 9 ước <code>PYKT088</code> và OOP.</li>
         </ol>
       </section>
@@ -257,150 +327,271 @@
         ${
           prev
             ? `<a href="#${prev.id}" class="nav-card"><small>← Chương trước</small><strong>${escapeHtml(prev.shortTitle)}</strong></a>`
-            : `<a href="#overview" class="nav-card"><small>← Quay lại</small><strong>Trang Tổng quan</strong></a>`
+            : `<a href="#overview" class="nav-card"><small>← Quay lại</small><strong>Tổng quan & Lộ trình</strong></a>`
         }
         ${
           next
             ? `<a href="#${next.id}" class="nav-card next"><small>Chương tiếp theo →</small><strong>${escapeHtml(next.shortTitle)}</strong></a>`
-            : `<a href="#ac-guide" class="nav-card next"><small>Sang Phần II →</small><strong>Bí kíp tránh WA / TLE / MLE</strong></a>`
+            : `<a href="#guide-1" class="nav-card next"><small>Sang Phần II →</small><strong>1. Máy Chấm DLab & 4 Cấp I/O</strong></a>`
         }
       </div>
     `;
   }
 
-  function renderAcGuide(scrollToTemplates) {
-    const verdictRows = (pitfalls.verdictTable || [])
-      .map(
-        (v) => `
-        <tr>
-          <td><span class="badge ${v.badge}">${escapeHtml(v.code)}</span></td>
-          <td><strong>${escapeHtml(v.meaning)}</strong></td>
-          <td>${escapeHtml(v.detail)}</td>
-        </tr>`
-      )
-      .join("");
+  // Standalone Page Renderer for Phần II (Each guide is its own separate page!)
+  function renderGuidePage(guide) {
+    const idx = guides.findIndex((g) => g.id === guide.id);
+    const prev = idx > 0 ? guides[idx - 1] : null;
+    const next = idx < guides.length - 1 ? guides[idx + 1] : null;
+    const isDone = doneSet.has(guide.id);
 
-    const factsList = (pitfalls.judgeFacts || []).map((f) => `<li>${f}</li>`).join("");
+    let bodyHtml = "";
 
-    const ioRows = (pitfalls.ioTiers || [])
-      .map(
-        (t) => `
-        <tr>
-          <td><strong>${escapeHtml(t.level)}</strong></td>
-          <td><code>${escapeHtml(t.pattern)}</code></td>
-          <td>${escapeHtml(t.when)}</td>
-          <td>${escapeHtml(t.pros)}</td>
-          <td>${escapeHtml(t.cons)}</td>
-        </tr>`
-      )
-      .join("");
+    if (guide.verdictTable && guide.verdictTable.length) {
+      const verdictRows = guide.verdictTable
+        .map(
+          (v) => `
+          <tr>
+            <td><span class="badge ${v.badge}">${escapeHtml(v.code)}</span></td>
+            <td><strong>${escapeHtml(v.meaning)}</strong></td>
+            <td>${escapeHtml(v.detail)}</td>
+          </tr>`
+        )
+        .join("");
+      const factsList = (guide.judgeFacts || []).map((f) => `<li>${f}</li>`).join("");
+      bodyHtml += `
+        <section class="section-block">
+          <h2>🔍 Giải mã các trạng thái chấm & Sự thật về máy chấm DLab</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Ý nghĩa</th>
+                  <th>Nguyên nhân phổ biến nhất trong Python</th>
+                </tr>
+              </thead>
+              <tbody>${verdictRows}</tbody>
+            </table>
+          </div>
+          <h3>4 phát hiện quan trọng từ thực tế chấm bài trên CodePTIT:</h3>
+          <ul>${factsList}</ul>
+        </section>
+      `;
+    }
 
-    const casesHtml = (pitfalls.cases || [])
-      .map((c) => {
-        const badIdx = registerSnippet(c.badCode, "");
-        const goodIdx = registerSnippet(c.goodCode, "");
-        return `
-          <section class="section-block" id="${c.id}">
-            <div class="problem-badges">
-              <span class="badge badge-code">${escapeHtml(c.tag)}</span>
-            </div>
-            <h2>${escapeHtml(c.title)}</h2>
-            <p>${escapeHtml(c.why)}</p>
-            <div class="compare-grid">
-              <div class="compare-col bad">
-                <div class="compare-head">
-                  <span>${escapeHtml(c.badTitle)}</span>
-                  <button class="code-btn" data-copy-idx="${badIdx}">Sao chép</button>
-                </div>
-                <pre class="language-python"><code class="language-python">${escapeHtml(c.badCode)}</code></pre>
+    if (guide.ioTiers && guide.ioTiers.length) {
+      const ioRows = guide.ioTiers
+        .map(
+          (t) => `
+          <tr>
+            <td><strong>${escapeHtml(t.level)}</strong></td>
+            <td><code>${escapeHtml(t.pattern)}</code></td>
+            <td>${escapeHtml(t.when)}</td>
+            <td>${escapeHtml(t.pros)}</td>
+            <td>${escapeHtml(t.cons)}</td>
+          </tr>`
+        )
+        .join("");
+      bodyHtml += `
+        <section class="section-block">
+          <h2>🚀 Bốn cấp độ đọc Input / ghi Output chống TLE & MLE</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cấp độ</th>
+                  <th>Mẫu lệnh</th>
+                  <th>Khi nào sử dụng?</th>
+                  <th>Ưu điểm</th>
+                  <th>Giới hạn cần nhớ</th>
+                </tr>
+              </thead>
+              <tbody>${ioRows}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    if (guide.cases && guide.cases.length) {
+      bodyHtml += guide.cases
+        .map((c) => {
+          const badIdx = registerSnippet(c.badCode, "");
+          const goodIdx = registerSnippet(c.goodCode, c.goodStdin || "");
+          return `
+            <section class="section-block">
+              <div class="problem-badges">
+                <span class="badge badge-code">${escapeHtml(c.tag)}</span>
               </div>
-              <div class="compare-col good">
-                <div class="compare-head">
-                  <span>${escapeHtml(c.goodTitle)}</span>
-                  <div class="code-actions">
-                    <button class="code-btn run" data-run-idx="${goodIdx}">▶ Chạy</button>
-                    <button class="code-btn" data-copy-idx="${goodIdx}">Sao chép</button>
+              <h2>${escapeHtml(c.title)}</h2>
+              <p>${escapeHtml(c.why)}</p>
+              <div class="compare-grid">
+                <div class="compare-col bad">
+                  <div class="compare-head">
+                    <span>${escapeHtml(c.badTitle)}</span>
+                    <button class="code-btn" data-copy-idx="${badIdx}">Sao chép</button>
                   </div>
+                  <pre class="language-python"><code class="language-python">${escapeHtml(c.badCode)}</code></pre>
                 </div>
-                <pre class="language-python"><code class="language-python">${escapeHtml(c.goodCode)}</code></pre>
+                <div class="compare-col good">
+                  <div class="compare-head">
+                    <span>${escapeHtml(c.goodTitle)}</span>
+                    <div class="code-actions">
+                      <button class="code-btn run" data-run-idx="${goodIdx}">▶ Chạy thử</button>
+                      <button class="code-btn" data-copy-idx="${goodIdx}">Sao chép</button>
+                    </div>
+                  </div>
+                  <pre class="language-python"><code class="language-python">${escapeHtml(c.goodCode)}</code></pre>
+                </div>
               </div>
-            </div>
-          </section>
-        `;
-      })
-      .join("");
+            </section>
+          `;
+        })
+        .join("");
+    }
 
-    const templatesHtml = (pitfalls.templates || [])
-      .map((tpl) => renderCodeCard(tpl.name, tpl.code, "1\n5\n10 20 30 40 50"))
-      .join("");
-
-    setTimeout(() => {
-      if (scrollToTemplates) {
-        document.getElementById("templatesSection")?.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 60);
+    if (guide.templates && guide.templates.length) {
+      const tplCards = guide.templates
+        .map((tpl) => renderCodeCard(tpl.name, tpl.code, tpl.stdin || ""))
+        .join("");
+      bodyHtml += `
+        <section class="section-block">
+          <h2>⚡ Chọn đúng khung khởi tạo ngay khi bắt đầu bài thi</h2>
+          <p>Ba mẫu dưới đây đã được kiểm chứng thực tế qua hàng trăm bài nộp trên CodePTIT. Bấm <strong>"📋 Sao chép"</strong> để dán vào file làm bài hoặc <strong>"▶ Chạy thử"</strong> để kiểm tra trực tiếp:</p>
+          ${tplCards}
+        </section>
+      `;
+    }
 
     return `
       <header class="page-header">
         <div class="page-header-top">
-          <span class="chapter-pill">🛡️ Phần II · Kỹ Thuật Thực Chiến CodePTIT</span>
+          <span class="chapter-pill">🛡️ Phần II · ${escapeHtml(guide.num)} / ${guides.length}</span>
+          <button class="mark-done-btn ${isDone ? "done" : ""}" data-toggle-done="${guide.id}">
+            ${isDone ? "✔ Đã hoàn thành chuyên đề" : "○ Đánh dấu đã đọc xong"}
+          </button>
         </div>
-        <h1>${escapeHtml(pitfalls.title)}</h1>
-        <p class="page-lead">${escapeHtml(pitfalls.lead)}</p>
+        <h1>${escapeHtml(guide.title)}</h1>
+        <p class="page-lead">${escapeHtml(guide.lead)}</p>
       </header>
 
-      <section class="section-block">
-        <h2>🔍 1. Giải mã các trạng thái chấm trên DLab & Cơ chế máy chấm</h2>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Mã</th>
-                <th>Ý nghĩa</th>
-                <th>Nguyên nhân phổ biến nhất trong Python</th>
-              </tr>
-            </thead>
-            <tbody>${verdictRows}</tbody>
-          </table>
-        </div>
-        <h3>4 phát hiện quan trọng từ thực tế chấm bài trên CodePTIT:</h3>
-        <ul>${factsList}</ul>
-      </section>
-
-      <section class="section-block">
-        <h2>🚀 2. Bốn cấp độ đọc Input / ghi Output để không bao giờ bị TLE hoặc MLE</h2>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Cấp độ</th>
-                <th>Mẫu lệnh</th>
-                <th>Khi nào sử dụng?</th>
-                <th>Ưu điểm</th>
-                <th>Giới hạn cần nhớ</th>
-              </tr>
-            </thead>
-            <tbody>${ioRows}</tbody>
-          </table>
-        </div>
-      </section>
-
-      ${casesHtml}
-
-      <section class="section-block" id="templatesSection">
-        <h2>⚡ 3. Ba Khung Code Chuẩn "Copy & Dùng Ngay" Cho Mọi Bài Thi</h2>
-        <p>Khi bước vào phòng thực hành hoặc contest trên CodePTIT, hãy chọn đúng 1 trong 3 khung dưới đây tùy kích thước dữ liệu để loại bỏ hoàn toàn lỗi định dạng Input/Output:</p>
-        ${templatesHtml}
-      </section>
+      ${bodyHtml}
 
       <div class="chapter-nav-footer">
-        <a href="#chapter-8" class="nav-card"><small>← Quay lại Phần I</small><strong>8. OOP, Ngày Giờ & File</strong></a>
-        <a href="#problems" class="nav-card next"><small>Sang Phần III →</small><strong>20 Bài Tập Thuật Toán Đặc Trưng</strong></a>
+        ${
+          prev
+            ? `<a href="#${prev.id}" class="nav-card"><small>← Chuyên đề trước</small><strong>${escapeHtml(prev.shortTitle)}</strong></a>`
+            : `<a href="#chapter-8" class="nav-card"><small>← Quay lại Phần I</small><strong>8. OOP, Ngày Giờ & File</strong></a>`
+        }
+        ${
+          next
+            ? `<a href="#${next.id}" class="nav-card next"><small>Chuyên đề tiếp theo →</small><strong>${escapeHtml(next.shortTitle)}</strong></a>`
+            : `<a href="#problems" class="nav-card next"><small>Sang Phần III →</small><strong>Danh mục 20 Bài Đặc Trưng</strong></a>`
+        }
       </div>
     `;
   }
 
-  function renderProblemCard(p, index) {
+  // Standalone Catalog Directory Page for Phần III (Compact cards clicking through to dedicated problem pages!)
+  function renderProblemsCatalogPage() {
+    const categories = ["all", ...new Set(problems.map((p) => p.category))];
+    const counts = {
+      all: problems.length,
+      easy: problems.filter((p) => p.level === "easy").length,
+      "easy-med": problems.filter((p) => p.level === "easy-med").length,
+      med: problems.filter((p) => p.level === "med").length
+    };
+
+    const filtered = problems.filter((p) => {
+      if (filterLevel !== "all" && p.level !== filterLevel) return false;
+      if (filterCat !== "all" && p.category !== filterCat) return false;
+      if (filterQuery) {
+        const q = filterQuery.toLowerCase();
+        const hay = `${p.code} ${p.name} ${p.algoTag} ${p.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const catChips = categories
+      .map(
+        (cat) => `
+        <button class="filter-chip ${filterCat === cat ? "active" : ""}" data-filter-cat="${escapeHtml(cat)}">
+          ${cat === "all" ? "Mọi chủ đề" : escapeHtml(cat)}
+        </button>`
+      )
+      .join("");
+
+    const cardsHtml = filtered.length
+      ? `<div class="catalog-grid">` +
+        filtered
+          .map((p) => {
+            const idx = problems.indexOf(p) + 1;
+            const isSolved = doneSet.has(p.code);
+            const levelBadge =
+              p.level === "easy"
+                ? "badge-easy"
+                : p.level === "easy-med"
+                ? "badge-easy-med"
+                : "badge-med";
+            return `
+              <a href="#prob-${p.code}" class="catalog-card ${isSolved ? "solved" : ""}">
+                <div>
+                  <div class="problem-badges">
+                    <span class="badge badge-code">#${idx} · ${escapeHtml(p.code)}</span>
+                    <span class="badge ${levelBadge}">${escapeHtml(p.levelText)}</span>
+                    ${isSolved ? '<span class="badge badge-easy">✔ Đã AC</span>' : ""}
+                  </div>
+                  <div class="catalog-card-title">${escapeHtml(p.name)}</div>
+                </div>
+                <div class="catalog-card-meta">
+                  <span>🏷 ${escapeHtml(p.algoTag)}</span>
+                  <span>Mở trang bài →</span>
+                </div>
+              </a>
+            `;
+          })
+          .join("") +
+        `</div>`
+      : `<div class="section-block"><p>Không tìm thấy bài tập nào khớp bộ lọc hiện tại. Hãy thử xóa từ khóa tìm kiếm.</p></div>`;
+
+    return `
+      <header class="page-header">
+        <div class="page-header-top">
+          <span class="chapter-pill">🏆 Phần III · Danh Mục & Bộ Lọc Bài Tập</span>
+        </div>
+        <h1>20 Bài Tập Thuật Toán & Công Thức Đặc Trưng Trên CodePTIT</h1>
+        <p class="page-lead">
+          Chọn một bài bên dưới (hoặc chọn trực tiếp trong mục <strong>III. 20 Bài Đặc Trưng</strong> ở thanh bên trái) để mở trang chi tiết riêng của bài đó gồm đề bài, testcase gốc, công thức, gợi ý từng bước và link nộp thử.
+        </p>
+      </header>
+
+      <div class="filter-bar">
+        <div class="filter-row">
+          <input id="probSearchInput" class="filter-search" type="text" value="${escapeHtml(filterQuery)}" placeholder="🔍 Tìm nhanh theo mã bài, tên bài hoặc thuật toán (vd: PY01074, Legendre, Stack, OOP...)" />
+          <button class="filter-chip ${filterLevel === "all" ? "active" : ""}" data-filter-level="all">Tất cả (${counts.all})</button>
+          <button class="filter-chip ${filterLevel === "easy" ? "active" : ""}" data-filter-level="easy">🟢 Cơ bản (${counts.easy})</button>
+          <button class="filter-chip ${filterLevel === "easy-med" ? "active" : ""}" data-filter-level="easy-med">🟡 Cơ bản - Khá (${counts["easy-med"]})</button>
+          <button class="filter-chip ${filterLevel === "med" ? "active" : ""}" data-filter-level="med">🟣 Trung bình (${counts.med})</button>
+        </div>
+        <div class="filter-row">${catChips}</div>
+      </div>
+
+      ${cardsHtml}
+
+      <div class="chapter-nav-footer">
+        <a href="#guide-6" class="nav-card"><small>← Quay lại Phần II</small><strong>6. Ba Khung Code Mẫu Bất Tử</strong></a>
+        <a href="#prob-${problems[0]?.code || "PY01001"}" class="nav-card next"><small>Bắt đầu bài số 1 →</small><strong>01. ${escapeHtml(problems[0]?.code || "")} — ${escapeHtml(problems[0]?.name || "")}</strong></a>
+      </div>
+    `;
+  }
+
+  // Standalone Single-Problem Page Renderer (Each of the 20 problems has its own dedicated page!)
+  function renderSingleProblemPage(p) {
+    const idx = problems.findIndex((item) => item.code === p.code);
+    const prev = idx > 0 ? problems[idx - 1] : null;
+    const next = idx < problems.length - 1 ? problems[idx + 1] : null;
     const isSolved = doneSet.has(p.code);
     const levelBadge =
       p.level === "easy" ? "badge-easy" : p.level === "easy-med" ? "badge-easy-med" : "badge-med";
@@ -436,18 +627,12 @@
     const firstSample = p.samples[0] || { input: "", output: "" };
 
     return `
-      <section class="problem-card ${isSolved ? "solved" : ""}" id="prob-${p.code}">
-        <div class="problem-top">
-          <div>
-            <div class="problem-badges">
-              <span class="badge badge-code">#${index + 1} · ${escapeHtml(p.code)}</span>
-              <span class="badge ${levelBadge}">${escapeHtml(p.levelText)}</span>
-              <span class="badge badge-limit">⏱ ${escapeHtml(p.limits)}</span>
-              <span class="badge badge-limit">🏷 ${escapeHtml(p.algoTag)}</span>
-            </div>
-            <h2 class="problem-title">${escapeHtml(p.code)} — ${escapeHtml(p.name)}</h2>
+      <header class="page-header">
+        <div class="page-header-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <a href="#problems" class="chapter-pill" style="text-decoration:none;">← Danh mục 20 bài</a>
+            <span class="chapter-pill">🏆 Bài ${idx + 1} / ${problems.length}</span>
           </div>
-
           <div class="problem-cta-group">
             <button class="mark-done-btn ${isSolved ? "done" : ""}" data-toggle-done="${p.code}">
               ${isSolved ? "✔ Đã hiểu / AC" : "○ Đánh dấu AC"}
@@ -459,119 +644,81 @@
           </div>
         </div>
 
-        <div class="problem-body">
-          ${statementHtml}
-          <div class="io-spec-grid">
-            <div class="io-spec-box">
-              <strong>📥 Input</strong>
-              <span>${p.inputSpec}</span>
-            </div>
-            <div class="io-spec-box">
-              <strong>📤 Output</strong>
-              <span>${p.outputSpec}</span>
-            </div>
-          </div>
-
-          ${samplesHtml}
-
-          <div class="formula-box">
-            <strong>📐 Công thức / Tư tưởng cốt lõi:</strong> ${p.formula}
-          </div>
-
-          <details class="hint-details">
-            <summary>💡 Gợi ý từng bước cách code để AC & Bẫy cần tránh (Nhấn để mở)</summary>
-            <div class="hint-content">
-              <ol>${hintsHtml}</ol>
-              <div class="callout warn">
-                <div class="callout-title">⚠️ Cảnh báo lỗi dễ dính (WA / TLE / RTE)</div>
-                ${p.trap}
-              </div>
-            </div>
-          </details>
-
-          <details class="hint-details">
-            <summary>✅ Xem Code mẫu Python 3 chuẩn AC (Kèm nút Chạy thử trực tiếp)</summary>
-            <div class="hint-content">
-              ${renderCodeCard(
-                `${p.code} — ${p.name} (Lời giải chuẩn AC)`,
-                p.solution,
-                firstSample.input,
-                firstSample.output
-              )}
-            </div>
-          </details>
+        <div class="problem-badges" style="margin-bottom:10px;">
+          <span class="badge badge-code">${escapeHtml(p.code)}</span>
+          <span class="badge ${levelBadge}">${escapeHtml(p.levelText)}</span>
+          <span class="badge badge-limit">⏱ ${escapeHtml(p.limits)}</span>
+          <span class="badge badge-limit">📂 ${escapeHtml(p.category)}</span>
+          <span class="badge badge-limit">🏷 ${escapeHtml(p.algoTag)}</span>
         </div>
-      </section>
-    `;
-  }
 
-  function renderProblemsPage(focusCode) {
-    const categories = ["all", ...new Set(problems.map((p) => p.category))];
-    const counts = {
-      all: problems.length,
-      easy: problems.filter((p) => p.level === "easy").length,
-      "easy-med": problems.filter((p) => p.level === "easy-med").length,
-      med: problems.filter((p) => p.level === "med").length
-    };
-
-    const filtered = problems.filter((p) => {
-      if (filterLevel !== "all" && p.level !== filterLevel) return false;
-      if (filterCat !== "all" && p.category !== filterCat) return false;
-      if (filterQuery) {
-        const q = filterQuery.toLowerCase();
-        const hay = `${p.code} ${p.name} ${p.algoTag} ${p.category}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    const catChips = categories
-      .map(
-        (cat) => `
-        <button class="filter-chip ${filterCat === cat ? "active" : ""}" data-filter-cat="${escapeHtml(cat)}">
-          ${cat === "all" ? "Mọi chủ đề" : escapeHtml(cat)}
-        </button>`
-      )
-      .join("");
-
-    const listHtml = filtered.length
-      ? filtered.map((p) => renderProblemCard(p, problems.indexOf(p))).join("")
-      : `<div class="section-block"><p>Không tìm thấy bài tập nào khớp bộ lọc hiện tại. Hãy thử xóa từ khóa tìm kiếm.</p></div>`;
-
-    if (focusCode) {
-      setTimeout(() => {
-        document.getElementById(`prob-${focusCode}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 80);
-    }
-
-    return `
-      <header class="page-header">
-        <div class="page-header-top">
-          <span class="chapter-pill">🏆 Phần III · Ngân Hàng Bài Tập Đặc Trưng</span>
-        </div>
-        <h1>20 Bài Tập Thuật Toán & Công Thức Đặc Trưng Trên CodePTIT</h1>
-        <p class="page-lead">
-          Tuyển chọn theo lộ trình từ <strong>Cơ bản → Cơ bản - Khá → Trung bình</strong> dành cho người mới bắt đầu.
-          Mỗi bài gồm đề bài và testcase chính thức từ CodePTIT, công thức tính toán, gợi ý tránh bẫy WA/TLE và đường link nộp trực tiếp.
-        </p>
+        <h1>${escapeHtml(p.code)} — ${escapeHtml(p.name)}</h1>
       </header>
 
-      <div class="filter-bar">
-        <div class="filter-row">
-          <input id="probSearchInput" class="filter-search" type="text" value="${escapeHtml(filterQuery)}" placeholder="🔍 Lọc theo mã bài, tên bài hoặc thuật toán (vd: PY01074, Legendre, Stack, OOP...)" />
-          <button class="filter-chip ${filterLevel === "all" ? "active" : ""}" data-filter-level="all">Tất cả (${counts.all})</button>
-          <button class="filter-chip ${filterLevel === "easy" ? "active" : ""}" data-filter-level="easy">🟢 Cơ bản (${counts.easy})</button>
-          <button class="filter-chip ${filterLevel === "easy-med" ? "active" : ""}" data-filter-level="easy-med">🟡 Cơ bản - Khá (${counts["easy-med"]})</button>
-          <button class="filter-chip ${filterLevel === "med" ? "active" : ""}" data-filter-level="med">🟣 Trung bình (${counts.med})</button>
+      <section class="section-block problem-body">
+        <h2>📄 Đề bài & Ràng buộc (CodePTIT)</h2>
+        ${statementHtml}
+        <div class="io-spec-grid">
+          <div class="io-spec-box">
+            <strong>📥 Input</strong>
+            <span>${p.inputSpec}</span>
+          </div>
+          <div class="io-spec-box">
+            <strong>📤 Output</strong>
+            <span>${p.outputSpec}</span>
+          </div>
         </div>
-        <div class="filter-row">${catChips}</div>
-      </div>
 
-      <div id="problemsListContainer">${listHtml}</div>
+        <h3>🧪 Bộ Testcase mẫu chính thức</h3>
+        ${samplesHtml}
+      </section>
+
+      <section class="section-block">
+        <h2>📐 Công thức & Gợi ý cách code để AC</h2>
+        <div class="formula-box">
+          <strong>Tư tưởng / Công thức cốt lõi:</strong> ${p.formula}
+        </div>
+
+        <details class="hint-details" open>
+          <summary>💡 Gợi ý từng bước & Cảnh báo bẫy WA / TLE</summary>
+          <div class="hint-content">
+            <ol>${hintsHtml}</ol>
+            <div class="callout warn">
+              <div class="callout-title">⚠️ Cảnh báo lỗi dễ dính (WA / TLE / RTE)</div>
+              ${p.trap}
+            </div>
+          </div>
+        </details>
+
+        <details class="hint-details">
+          <summary>✅ Xem Code mẫu Python 3 chuẩn AC (Nhấn để mở)</summary>
+          <div class="hint-content">
+            ${renderCodeCard(
+              `${p.code} — ${p.name} (Lời giải chuẩn AC)`,
+              p.solution,
+              firstSample.input,
+              firstSample.output
+            )}
+          </div>
+        </details>
+      </section>
+
+      <div class="chapter-nav-footer">
+        ${
+          prev
+            ? `<a href="#prob-${prev.code}" class="nav-card"><small>← Bài trước (#${idx})</small><strong>${escapeHtml(prev.code)} — ${escapeHtml(prev.name)}</strong></a>`
+            : `<a href="#problems" class="nav-card"><small>← Quay lại</small><strong>Danh mục & Bộ lọc 20 bài</strong></a>`
+        }
+        ${
+          next
+            ? `<a href="#prob-${next.code}" class="nav-card next"><small>Bài tiếp theo (#${idx + 2}) →</small><strong>${escapeHtml(next.code)} — ${escapeHtml(next.name)}</strong></a>`
+            : `<a href="#problems" class="nav-card next"><small>Hoàn thành trọn bộ 20 bài →</small><strong>Quay về Danh mục 20 bài</strong></a>`
+        }
+      </div>
     `;
   }
 
-  // --- Post-render Hydration (Prism + KaTeX) ---
+  // --- Post-render Hydration ---
   function hydrateContent(container) {
     if (window.Prism && container) {
       window.Prism.highlightAllUnder(container);
@@ -597,23 +744,29 @@
     if (!container) return;
 
     const route = getCurrentRoute();
-    let html = "";
+    const grp = getGroupForRoute(route);
+    // Auto-expand the containing sidebar section when navigating into a new group
+    if (grp && grp !== lastRouteGroup) {
+      collapsedState[grp] = false;
+      saveCollapseState();
+    }
+    lastRouteGroup = grp;
 
+    let html = "";
     if (route === "overview") {
       html = renderOverview();
     } else if (route.startsWith("chapter-")) {
       const chap = chapters.find((c) => c.id === route) || chapters[0];
       html = renderChapter(chap);
-    } else if (route === "ac-guide" || route === "templates") {
-      html = renderAcGuide(route === "templates");
-    } else if (route === "problems" || route.startsWith("prob-")) {
-      const focusCode = route.startsWith("prob-") ? route.slice(5) : null;
-      if (focusCode) {
-        filterLevel = "all";
-        filterCat = "all";
-        filterQuery = "";
-      }
-      html = renderProblemsPage(focusCode);
+    } else if (route.startsWith("guide-")) {
+      const g = guides.find((item) => item.id === route) || guides[0];
+      html = renderGuidePage(g);
+    } else if (route === "problems") {
+      html = renderProblemsCatalogPage();
+    } else if (route.startsWith("prob-")) {
+      const code = route.slice(5);
+      const prob = problems.find((item) => item.code === code) || problems[0];
+      html = renderSingleProblemPage(prob);
     } else {
       html = renderOverview();
     }
@@ -622,10 +775,7 @@
     renderSidebar();
     updateProgressUI();
     hydrateContent(container);
-
-    if (!route.startsWith("prob-") && route !== "templates") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     const searchInp = document.getElementById("probSearchInput");
     if (searchInp) {
@@ -735,10 +885,6 @@ for _ in range(t):
 import io, json, sys, traceback
 
 _stdin_bytes = __USER_STDIN__.encode("utf-8")
-
-class _MockStdin(io.TextIOWrapper):
-    pass
-
 _buf_in = io.BytesIO(_stdin_bytes)
 _txt_in = io.TextIOWrapper(_buf_in, encoding="utf-8")
 _out_io = io.StringIO()
@@ -800,18 +946,19 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
         hay: `${c.title} ${c.lead} ${secTitles}`.toLowerCase()
       });
     });
-    (pitfalls.cases || []).forEach((cs) => {
+    guides.forEach((g) => {
+      const sub = (g.cases || []).map((c) => c.title).join(" · ") || g.lead;
       items.push({
-        cat: `Phần II · ${cs.tag}`,
-        title: cs.title,
-        desc: cs.why.slice(0, 110) + "...",
-        hash: `#ac-guide`,
-        hay: `${cs.tag} ${cs.title} ${cs.why}`.toLowerCase()
+        cat: `Phần II · ${g.num}`,
+        title: g.title,
+        desc: sub.slice(0, 115),
+        hash: `#${g.id}`,
+        hay: `${g.title} ${g.lead} ${sub}`.toLowerCase()
       });
     });
     problems.forEach((p) => {
       items.push({
-        cat: `Bài tập · ${p.levelText} · ${p.limits}`,
+        cat: `Phần III · ${p.levelText} · ${p.limits}`,
         title: `${p.code} — ${p.name}`,
         desc: `${p.algoTag} (${p.category})`,
         hash: `#prob-${p.code}`,
@@ -828,8 +975,8 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
     if (!box) return;
     const query = q.trim().toLowerCase();
     const matches = query
-      ? searchIndex.filter((it) => it.hay.includes(query)).slice(0, 15)
-      : searchIndex.slice(0, 10);
+      ? searchIndex.filter((it) => it.hay.includes(query)).slice(0, 16)
+      : searchIndex.slice(0, 12);
 
     if (!matches.length) {
       box.innerHTML = `<div style="padding:14px;color:var(--text-muted);font-size:13.5px;">Không tìm thấy mục nào khớp với "${escapeHtml(q)}".</div>`;
@@ -880,7 +1027,6 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       applyTheme(cur === "dark" ? "light" : "dark");
     });
 
-    // Mobile sidebar
     const sidebar = document.getElementById("sidebar");
     const backdrop = document.getElementById("sidebarBackdrop");
     const closeMobileSidebar = () => {
@@ -893,15 +1039,21 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
     });
     backdrop?.addEventListener("click", closeMobileSidebar);
 
-    // Top tabs
-    document.querySelectorAll(".top-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        window.location.hash = "#" + btn.getAttribute("data-nav");
-      });
-    });
-
-    // Delegated clicks inside document
     document.addEventListener("click", (e) => {
+      // Collapsible sidebar group toggle
+      const grpBtn = e.target.closest("[data-toggle-group]");
+      if (grpBtn) {
+        const key = grpBtn.getAttribute("data-toggle-group");
+        collapsedState[key] = !collapsedState[key];
+        saveCollapseState();
+        const grpEl = grpBtn.closest(".toc-group");
+        if (grpEl) {
+          grpEl.classList.toggle("collapsed", collapsedState[key]);
+          grpBtn.setAttribute("aria-expanded", String(!collapsedState[key]));
+        }
+        return;
+      }
+
       const copyBtn = e.target.closest("[data-copy-idx]");
       if (copyBtn) {
         const item = snippetRegistry[Number(copyBtn.getAttribute("data-copy-idx"))];
@@ -950,19 +1102,17 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
         closeSearch();
       }
 
-      if (e.target.closest(".toc-link")) {
+      if (e.target.closest(".toc-link") || e.target.closest(".toc-overview-btn")) {
         closeMobileSidebar();
       }
     });
 
-    // Search events
     document.getElementById("openSearchBtn")?.addEventListener("click", openSearch);
     document.getElementById("closeSearchBtn")?.addEventListener("click", closeSearch);
     document.getElementById("globalSearchInput")?.addEventListener("input", (e) => {
       renderSearchResults(e.target.value);
     });
 
-    // Runner events
     document.getElementById("openRunnerBtn")?.addEventListener("click", () => openRunner());
     document.getElementById("closeRunnerBtn")?.addEventListener("click", () => {
       document.getElementById("runnerDrawer")?.classList.add("hidden");
@@ -978,7 +1128,6 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       }
     });
 
-    // Global keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
