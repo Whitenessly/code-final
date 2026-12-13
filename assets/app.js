@@ -4,6 +4,7 @@
   const STORAGE_KEY_DONE = "ptit_py_ebook_done_v1";
   const STORAGE_KEY_THEME = "ptit_py_ebook_theme_v1";
   const STORAGE_KEY_COLLAPSE = "ptit_py_ebook_collapse_v1";
+  const STORAGE_KEY_PANELS = "ptit_py_ebook_panels_v1";
 
   const chapters = window.EBOOK_CHAPTERS || [];
   const guides = window.EBOOK_GUIDES || [];
@@ -23,6 +24,61 @@
       collapsedState = { ...collapsedState, ...savedCol };
     }
   } catch (_) {}
+
+  let panelState = { sidebarOpen: true, runnerOpen: false, runnerWidth: 0 };
+  try {
+    const savedPanels = JSON.parse(localStorage.getItem(STORAGE_KEY_PANELS) || "null");
+    if (savedPanels && typeof savedPanels === "object") {
+      panelState = { ...panelState, ...savedPanels };
+    }
+  } catch (_) {}
+
+  function savePanelState() {
+    try {
+      localStorage.setItem(STORAGE_KEY_PANELS, JSON.stringify(panelState));
+    } catch (_) {}
+  }
+
+  function syncPanelsUI() {
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBtn = document.getElementById("sidebarToggle");
+    const runner = document.getElementById("runnerDrawer");
+    const runnerBtn = document.getElementById("openRunnerBtn");
+
+    if (panelState.runnerWidth && panelState.runnerWidth >= 300) {
+      document.documentElement.style.setProperty("--runner-w", panelState.runnerWidth + "px");
+    }
+
+    if (sidebar) sidebar.classList.toggle("collapsed", !panelState.sidebarOpen);
+    if (sidebarBtn) {
+      sidebarBtn.classList.toggle("active", panelState.sidebarOpen);
+      sidebarBtn.setAttribute("aria-expanded", String(panelState.sidebarOpen));
+    }
+
+    if (runner) runner.classList.toggle("collapsed", !panelState.runnerOpen);
+    if (runnerBtn) {
+      runnerBtn.classList.toggle("active", panelState.runnerOpen);
+      runnerBtn.setAttribute("aria-expanded", String(panelState.runnerOpen));
+    }
+  }
+
+  function setSidebarOpen(open) {
+    panelState.sidebarOpen = Boolean(open);
+    if (panelState.sidebarOpen && panelState.runnerOpen && window.innerWidth < 760) {
+      panelState.runnerOpen = false;
+    }
+    savePanelState();
+    syncPanelsUI();
+  }
+
+  function setRunnerOpen(open) {
+    panelState.runnerOpen = Boolean(open);
+    if (panelState.runnerOpen && panelState.sidebarOpen && window.innerWidth < 760) {
+      panelState.sidebarOpen = false;
+    }
+    savePanelState();
+    syncPanelsUI();
+  }
 
   let lastRouteGroup = null;
   let filterLevel = "all";
@@ -811,7 +867,7 @@ for _ in range(t):
     const matchBadge = document.getElementById("runnerMatchBadge");
 
     if (!drawer) return;
-    drawer.classList.remove("hidden");
+    setRunnerOpen(true);
     if (code !== undefined) codeEl.value = code;
     else if (!codeEl.value.trim()) codeEl.value = DEFAULT_RUNNER_CODE;
 
@@ -1027,17 +1083,38 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       applyTheme(cur === "dark" ? "light" : "dark");
     });
 
-    const sidebar = document.getElementById("sidebar");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    const closeMobileSidebar = () => {
-      sidebar?.classList.remove("open");
-      backdrop?.classList.remove("open");
-    };
+    syncPanelsUI();
+
     document.getElementById("sidebarToggle")?.addEventListener("click", () => {
-      sidebar?.classList.toggle("open");
-      backdrop?.classList.toggle("open");
+      setSidebarOpen(!panelState.sidebarOpen);
     });
-    backdrop?.addEventListener("click", closeMobileSidebar);
+    document.getElementById("collapseSidebarInner")?.addEventListener("click", () => {
+      setSidebarOpen(false);
+    });
+
+    // Drag-to-resize handle for right Python Sandbox panel
+    const resizer = document.getElementById("runnerResizer");
+    const layoutEl = document.getElementById("workspaceLayout");
+    if (resizer && layoutEl) {
+      resizer.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        layoutEl.classList.add("is-resizing");
+        const onMove = (moveEv) => {
+          const maxW = Math.min(720, Math.floor(window.innerWidth * 0.62));
+          const newW = Math.max(300, Math.min(maxW, window.innerWidth - moveEv.clientX));
+          panelState.runnerWidth = newW;
+          document.documentElement.style.setProperty("--runner-w", newW + "px");
+        };
+        const onUp = () => {
+          layoutEl.classList.remove("is-resizing");
+          savePanelState();
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        };
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
 
     document.addEventListener("click", (e) => {
       // Collapsible sidebar group toggle
@@ -1103,7 +1180,7 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       }
 
       if (e.target.closest(".toc-link") || e.target.closest(".toc-overview-btn")) {
-        closeMobileSidebar();
+        if (window.innerWidth < 640) setSidebarOpen(false);
       }
     });
 
@@ -1113,9 +1190,15 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       renderSearchResults(e.target.value);
     });
 
-    document.getElementById("openRunnerBtn")?.addEventListener("click", () => openRunner());
+    document.getElementById("openRunnerBtn")?.addEventListener("click", () => {
+      if (panelState.runnerOpen) {
+        setRunnerOpen(false);
+      } else {
+        openRunner();
+      }
+    });
     document.getElementById("closeRunnerBtn")?.addEventListener("click", () => {
-      document.getElementById("runnerDrawer")?.classList.add("hidden");
+      setRunnerOpen(false);
     });
     document.getElementById("resetRunnerBtn")?.addEventListener("click", () => {
       openRunner(DEFAULT_RUNNER_CODE, DEFAULT_RUNNER_STDIN, null);
@@ -1132,6 +1215,9 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         openSearch();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        setSidebarOpen(!panelState.sidebarOpen);
       } else if (e.key === "Escape") {
         closeSearch();
       }
