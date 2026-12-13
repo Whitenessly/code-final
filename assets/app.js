@@ -25,13 +25,18 @@
     }
   } catch (_) {}
 
-  let panelState = { sidebarOpen: true, runnerOpen: false, runnerWidth: 0 };
+  const defaultSidebarOpen = window.innerWidth >= 680;
+  let panelState = { sidebarOpen: defaultSidebarOpen, runnerOpen: false, runnerWidth: 0 };
   try {
     const savedPanels = JSON.parse(localStorage.getItem(STORAGE_KEY_PANELS) || "null");
     if (savedPanels && typeof savedPanels === "object") {
       panelState = { ...panelState, ...savedPanels };
     }
   } catch (_) {}
+  if (window.innerWidth < 680) {
+    panelState.sidebarOpen = false;
+    panelState.runnerOpen = false;
+  }
 
   function savePanelState() {
     try {
@@ -64,20 +69,26 @@
 
   function setSidebarOpen(open) {
     panelState.sidebarOpen = Boolean(open);
-    if (panelState.sidebarOpen && panelState.runnerOpen && window.innerWidth < 760) {
+    if (panelState.sidebarOpen && panelState.runnerOpen && window.innerWidth < 960) {
       panelState.runnerOpen = false;
     }
     savePanelState();
     syncPanelsUI();
+    if (panelState.sidebarOpen && window.innerWidth < 680) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function setRunnerOpen(open) {
     panelState.runnerOpen = Boolean(open);
-    if (panelState.runnerOpen && panelState.sidebarOpen && window.innerWidth < 760) {
+    if (panelState.runnerOpen && panelState.sidebarOpen && window.innerWidth < 960) {
       panelState.sidebarOpen = false;
     }
     savePanelState();
     syncPanelsUI();
+    if (panelState.runnerOpen && window.innerWidth < 680) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   let lastRouteGroup = null;
@@ -231,7 +242,7 @@
     const probLinks = problems
       .map((p, idx) => {
         const active = route === `prob-${p.code}` ? "active" : "";
-        const dot = p.level === "easy" ? "🟢" : p.level === "easy-med" ? "🟡" : "🟣";
+        const dot = p.level === "easy" ? "🔹" : p.level === "easy-med" ? "🔷" : "💠";
         const check = doneSet.has(p.code) ? '<span class="toc-check">✔</span>' : "";
         const numStr = String(idx + 1).padStart(2, "0");
         return `<a href="#prob-${p.code}" class="toc-link ${active}" title="${escapeHtml(p.code + " — " + p.name)}"><span>${dot} ${numStr}. ${escapeHtml(p.code)} · ${escapeHtml(p.name)}</span>${check}</a>`;
@@ -627,9 +638,9 @@
         <div class="filter-row">
           <input id="probSearchInput" class="filter-search" type="text" value="${escapeHtml(filterQuery)}" placeholder="🔍 Tìm nhanh theo mã bài, tên bài hoặc thuật toán (vd: PY01074, Legendre, Stack, OOP...)" />
           <button class="filter-chip ${filterLevel === "all" ? "active" : ""}" data-filter-level="all">Tất cả (${counts.all})</button>
-          <button class="filter-chip ${filterLevel === "easy" ? "active" : ""}" data-filter-level="easy">🟢 Cơ bản (${counts.easy})</button>
-          <button class="filter-chip ${filterLevel === "easy-med" ? "active" : ""}" data-filter-level="easy-med">🟡 Cơ bản - Khá (${counts["easy-med"]})</button>
-          <button class="filter-chip ${filterLevel === "med" ? "active" : ""}" data-filter-level="med">🟣 Trung bình (${counts.med})</button>
+          <button class="filter-chip ${filterLevel === "easy" ? "active" : ""}" data-filter-level="easy">🔹 Cơ bản (${counts.easy})</button>
+          <button class="filter-chip ${filterLevel === "easy-med" ? "active" : ""}" data-filter-level="easy-med">🔷 Cơ bản - Khá (${counts["easy-med"]})</button>
+          <button class="filter-chip ${filterLevel === "med" ? "active" : ""}" data-filter-level="med">💠 Trung bình (${counts.med})</button>
         </div>
         <div class="filter-row">${catChips}</div>
       </div>
@@ -1180,7 +1191,7 @@ json.dumps({"ok": _ok, "output": _out_io.getvalue()})
       }
 
       if (e.target.closest(".toc-link") || e.target.closest(".toc-overview-btn")) {
-        if (window.innerWidth < 640) setSidebarOpen(false);
+        if (window.innerWidth < 680) setSidebarOpen(false);
       }
     });
 
