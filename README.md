@@ -1,29 +1,19 @@
-# 🐍 Python Thực Chiến & Cẩm Nang AC CodePTIT — E-Book Ôn Tập
+# 📘 CodePTIT E-Book Study Hub — Python 3 & Java Thực Chiến
 
-Trang web E-Book tương tác hướng dẫn học **Python 3** từ con số 0 đến thực chiến giải thuật trên hệ thống chấm bài **CodePTIT (`code.ptit.edu.vn`)**.
+Cổng E-Book tương tác hướng dẫn học và thực chiến giải thuật trên hệ thống chấm bài **CodePTIT (`code.ptit.edu.vn`)** với hai nhánh độc lập:
 
-🔗 **Truy cập trực tuyến (GitHub Pages):** [https://whitenessly.github.io/code-final/](https://whitenessly.github.io/code-final/)
+- 🌐 **Trang chủ chọn ngôn ngữ (Portal Hub):** [https://whitenessly.github.io/code-final/](https://whitenessly.github.io/code-final/)
+- 🐍 **E-Book Python 3 (`/python`):** [https://whitenessly.github.io/code-final/python/](https://whitenessly.github.io/code-final/python/)
+- ☕ **E-Book Java OOP & File (`/java`):** [https://whitenessly.github.io/code-final/java/](https://whitenessly.github.io/code-final/java/)
 
 ---
 
-## 📚 Nội dung chính
+## 🐍 Nhánh `/python` — Python 3 Thực Chiến
+- **Phần I (8 Chương):** Nhập/xuất, BigInt, Xâu & Hệ cơ số, List/Set/Dict, Custom Sort, Sàng nguyên tố, `collections`/`heapq`/`bisect`/`re`, OOP + Bonus `@dataclass`/`namedtuple`.
+- **Phần II (6 Chuyên đề):** Cơ chế DLab, 4 cấp I/O, chống TLE/MLE 64 MB, bẫy `round()`/`float`, chống RTE và 3 khung code chuẩn.
+- **Phần III (40 Bài đặc trưng):** `PY01xxx`–`PY04xxx`, `PYKTxxx`, `ICPCxxx` kèm đề bài, testcase gốc, công thức KaTeX, gợi ý, link nộp CodePTIT và **Pyodide WebAssembly Sandbox** (hỗ trợ cả file `.in` ảo).
 
-1. **Phần I — E-Book Nền Tảng Python 3 (8 Chương từ cơ bản đến OOP):**
-   - Nhập/xuất chuẩn, kiểu số nguyên lớn `BigInt`, phép toán số học & `f-string`.
-   - Cấu trúc rẽ nhánh, vòng lặp, mệnh đề `for...else` và khuôn mẫu xử lý $T$ bộ test.
-   - Xử lý xâu ký tự (`str`), bảng mã ASCII và chuyển đổi mọi hệ cơ số ($2 \le b \le 36$).
-   - Bộ tứ cấu trúc dữ liệu (`list`, `tuple`, `set`, `dict`) & bảng độ phức tạp Big-O.
-   - Hàm, đệ quy có nhớ (`@lru_cache`) và sắp xếp nhiều tiêu chí bằng Tuple Key.
-   - Toán học thi đấu (`math.gcd`, `math.isqrt`, Sàng Eratosthenes `bytearray`, đồng dư).
-   - Vũ khí thư viện chuẩn (`collections`, `heapq`, `bisect`, `itertools`, `re`).
-   - Lập trình Hướng đối tượng (OOP), xử lý thời gian (`datetime`) & đọc/ghi File.
-
-2. **Phần II — Giải Phẫu Code AC vs `WA` · `TLE` · `MLE` · `RTE`:**
-   - Cơ chế chấm thực tế trên DLab (độ lệch tốc độ worker, ký tự khoảng trắng ẩn `\u00a0`, giới hạn RAM).
-   - 4 cấp độ tối ưu đọc/ghi I/O từ `input()` tới đọc luồng khối `20 KB – 64 KB` chống tràn `64.0 MB`.
-   - Đối chiếu trực quan **❌ Code dễ lỗi** vs **✅ Code chuẩn AC** và **3 khung code mẫu** dùng ngay.
-
-3. **Phần III — 40 Bài Tập Thuật Toán, Công Thức & Input Dị Đặc Trưng CodePTIT (Cơ Bản → Trung Bình):**
-   - Đầy đủ đề bài, ràng buộc, testcase mẫu chính thức từ CodePTIT phủ kín mọi kiểu Input dị (EOF không có $T$/$N$, mảng/ma trận rớt dòng, File `DATA.in`, 1 dòng $10^5$ số chống nổ `64.0 MB MLE`) và các thuật toán kinh điển (Sàng nguyên tố, Legendre, Bitwise, Tổ hợp/Hoán vị, BFS `deque`, Monotonic Stack, Cặp ngoặc, Phần tử chốt, Ma trận, OOP `Decimal` / chuẩn hóa tên / `datetime`).
-   - Công thức toán học (KaTeX), gợi ý từng bước, cảnh báo bẫy dễ sai và code mẫu chuẩn AC.
-   - Tích hợp **Python 3 WebAssembly Sandbox (Pyodide)** chạy thử code ngay trên trình duyệt (hỗ trợ tự ánh xạ cả file `.in` ảo như `DATA.in`) & link nộp trực tiếp tới từng bài trên CodePTIT.
+## ☕ Nhánh `/java` — Java OOP & File Thực Chiến
+- **Phần I (8 Chương):** Lớp `Main` & `Scanner`, bẫy trôi lệnh `nextLine()`, `StringBuilder` & Regex, `TreeSet`/`LinkedHashMap`, `Comparable`/`Comparator`, `BigInteger` & Lũy thừa nhị phân, `ArrayDeque` & `PriorityQueue`, OOP + `LocalDate` + File văn bản & File nhị phân (`DataInputStream`, `ObjectInputStream`).
+- **Phần II (6 Chuyên đề):** Giải mã `CE/WA/TLE/MLE/RTE`, 4 cấp I/O (`BufferedReader`/`StringTokenizer`/`StringBuilder`), trị bẫy `nextLine()`, `==` vs `.equals()`, tràn `int`, `BigDecimal ROUND_HALF_UP`, File `DATA.in`/`DATA.IN` và 3 khung code mẫu.
+- **Phần III (40 Bài đặc trưng):** `J01xxx`–`J08xxx` (đã biên dịch & kiểm thử bằng **OpenJDK 17** đạt 100%) kèm **Java 21 Live Sandbox** chạy trực tiếp trên trình duyệt (hỗ trợ tự tạo cả file văn bản `DATA.in`/`DN.in`/`KHACHHANG.in` và file nhị phân `DataInputStream`/`ObjectInputStream` từ ô Input!).
